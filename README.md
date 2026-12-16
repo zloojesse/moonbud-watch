@@ -1,6 +1,6 @@
 # 月芽守夜 · Moonbud Watch
 
-[🌙 開始守夜](https://zloojesse.github.io/moonbud-watch/)
+[🌙 開始守夜](https://zloojesse.github.io/moonbud-watch/) · [新 Agent 從這裡開始](AGENTS.md) · [完整維護交接](HANDOFF.md)
 
 原創三路塔防，兩章十二關、三十六波、八種敵人。手機可直接點擊，電腦可用 1–5 選卡、Esc 暫停。每關約一到兩分鐘。
 
