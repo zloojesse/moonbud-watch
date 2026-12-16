@@ -1,0 +1,125 @@
+/* World artwork only. The sky fits the existing HUD-to-field gap. */
+.island {
+  --sky-top:#39345f;
+  --sky-low:#a77799;
+  --moon-core:#fff2c6;
+  --moon-edge:#efaf80;
+  --moon-glow:#ffc88978;
+  --horizon:#384961;
+  --rim:#94c89b;
+  --ground:#2c4355;
+  --ground-deep:#192c40;
+  --tile-light:#40776e;
+  --tile-dark:#345f60;
+  --tile-inlay:#d9ffc32c;
+  --tile-mark:#dcffcb66;
+  background:linear-gradient(180deg,var(--sky-top),var(--sky-low) 31%,var(--horizon) 54%);
+}
+body[data-level="2"] .island {
+  --sky-top:#232e59;
+  --sky-low:#577eab;
+  --moon-core:#f1ffff;
+  --moon-edge:#a3dbf6;
+  --moon-glow:#a4dff882;
+  --horizon:#7cacc6;
+  --rim:#b6e4ec;
+  --ground:#314966;
+  --ground-deep:#23314d;
+  --tile-light:#3e6381;
+  --tile-dark:#365675;
+  --tile-inlay:#c4f5ff40;
+  --tile-mark:#d4f9ff8a;
+}
+body[data-level="3"] .island {
+  --sky-top:#271b36;
+  --sky-low:#803d59;
+  --moon-core:#ff967b;
+  --moon-edge:#f65e60;
+  --moon-glow:#ff536a8a;
+  --horizon:#2f2343;
+  --rim:#b86b83;
+  --ground:#44304b;
+  --ground-deep:#211a35;
+  --tile-light:#69415a;
+  --tile-dark:#55364f;
+  --tile-inlay:#f5b7b940;
+  --tile-mark:#ffc4b177;
+}
+.island .sky {
+  inset:65px 0 auto;
+  height:0;
+  padding-top:6.5%;
+  background:radial-gradient(ellipse at 71% 18%,var(--moon-glow),transparent 44%);
+  pointer-events:none;
+}
+.island .moon {
+  top:2%;
+  left:65%;
+  width:auto;
+  height:101%;
+  background:
+    radial-gradient(ellipse at 32% 57%,#94629a29 0 8%,transparent 9%),
+    radial-gradient(ellipse at 65% 33%,#94629a1e 0 13%,transparent 14%),
+    radial-gradient(circle at 36% 28%,var(--moon-core) 30%,var(--moon-edge) 100%);
+  box-shadow:0 0 0 5px #fff0d017,0 0 0 12px #fff0d00e,0 0 32px 6px var(--moon-glow);
+}
+body[data-level="2"] .island .moon {left:45%;top:0;height:85%}
+body[data-level="3"] .island .moon {
+  left:66%;
+  height:133%;
+  top:-4%;
+  background:
+    radial-gradient(circle at 59% 42%,#3b203c 0 49%,#b84358 50% 52%,transparent 54%),
+    radial-gradient(circle at 36% 57%,var(--moon-core) 24%,var(--moon-edge) 75%);
+  box-shadow:0 0 0 7px #ff556c28,0 0 0 15px #ff526e16,0 0 38px 5px var(--moon-glow);
+}
+.island #field {
+  background:
+    repeating-linear-gradient(117deg,transparent 0 20px,#fff3e505 21px 22px,transparent 23px 45px),
+    linear-gradient(var(--ground),var(--ground-deep));
+  border-top-color:var(--rim);
+  box-shadow:0 -3px var(--horizon),0 8px var(--ground-deep);
+}
+.island .plot {
+  background:radial-gradient(ellipse at 54% 10%,var(--tile-inlay),transparent 75%),var(--tile-light);
+}
+.island .plot:not(.guide) {box-shadow:inset 0 -5px #13264432,inset 0 2px var(--tile-inlay)}
+.island .plot:is(:nth-child(12n+2),:nth-child(12n+4),:nth-child(12n+6),:nth-child(12n+7),:nth-child(12n+9),:nth-child(12n+11)) {
+  background-color:var(--tile-dark);
+}
+.island .plot:not(.guide)::after {color:var(--tile-mark)}
+body[data-level="2"] .island .plot::before {
+  background:radial-gradient(ellipse 4px 1px at 18% 74%,#d2f5ff 55%,transparent 90%),
+    radial-gradient(ellipse 1px 4px at 18% 74%,#d2f5ff 55%,transparent 90%),
+    radial-gradient(circle 2px at 24% 79%,#afddea 45%,transparent 65%),
+    radial-gradient(circle 2px at 81% 20%,#e2fcff 42%,transparent 68%);
+}
+body[data-level="3"] .island .plot::before {
+  background:radial-gradient(ellipse 5px 2px at 16% 72%,#ed8a87 38%,transparent 76%),
+    radial-gradient(circle 2px at 21% 81%,#efaa91 45%,transparent 64%),
+    radial-gradient(ellipse 4px 2px at 85% 16%,#b781a7 38%,transparent 75%);
+}
+@media (hover:hover) {
+  .island .plot:not(.guide):hover {box-shadow:inset 0 0 0 2px #fff4a2}
+}
+.enemy.boss svg {
+  scale:1.22;
+  filter:drop-shadow(0 0 4px #eb5b78ab);
+  animation:king-march .78s ease-in-out infinite alternate;
+}
+.enemy.boss.hit svg {filter:brightness(1.85) drop-shadow(0 0 6px #ff947f)}
+.enemy.boss i {box-shadow:0 0 0 1px #f7bb8b80}
+.actor.enemy.boss i b {background:linear-gradient(90deg,#ed566e,#ffbf83)}
+@keyframes king-march {
+  from {transform:rotate(-2.5deg) translateY(-1%)}
+  to {transform:rotate(2.5deg) translateY(-5%)}
+}
+@media(max-width:760px) {
+  .island .sky {top:52px;padding-top:15%}
+  .enemy.boss svg {scale:1.14}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  /* In compact landscape, the illustrated horizon shares the HUD backdrop. */
+  .island .sky {top:9px;padding-top:calc(30px + 1%)}
+  .enemy.boss svg {scale:1.12}
+}

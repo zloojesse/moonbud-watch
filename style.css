@@ -40,3 +40,121 @@ body{padding:0 9px 10px}header{margin:3px 4px 12px}.brand small{font-size:8px}.a
 @media(max-height:520px) and (orientation:landscape){
 main{position:relative}footer{position:absolute;display:flex;top:3px;right:147px;padding:0;height:34px}footer span{display:none}.moon{left:62%;width:7%;top:8%}
 }
+
+/* Campaign trail */
+main{max-width:min(980px,108svh);padding-top:clamp(6px,1.4vh,18px)}
+header{margin-bottom:10px}
+#speed{font:800 17px system-ui;color:#a7f7de}
+#chapters{display:flex;gap:9px;margin-bottom:10px}
+#chapters button{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;background:#25213f;border:1px solid #ffffff29;border-radius:16px;font-size:15px;font-weight:750;padding:5px}
+#chapters button[aria-current=step]{background:linear-gradient(120deg,#54416a,#392f59);border-color:#ffd884;box-shadow:inset 0 0 14px #ffc88520;color:#ffe294}
+#chapters button:disabled{opacity:.62}
+#chapters svg{width:44px}
+#chapters span{text-align:left}
+#chapters small{display:block;color:#d5cde8;font-size:12px;letter-spacing:.05em}
+#chapters button[aria-current=step] small{color:#ffdd96}
+.playing #chapters{visibility:hidden}
+#mission{display:flex;align-items:center;gap:13px;min-height:43px;font-size:15px;margin:0 4px 6px}
+#stage{color:#ffe199;white-space:nowrap}
+#brief{color:#d6ceef}
+#quick{border:1px solid #91ebd2;background:#184341;color:#b5ffea;border-radius:12px;padding:8px 14px;white-space:nowrap;font-weight:800;margin-left:auto}
+.playing #brief{margin-left:auto;color:#b3f4fc;font-weight:700;font-variant-numeric:tabular-nums}
+#lane{position:absolute;left:0;width:100%;height:33.333%;pointer-events:none;z-index:1;border-block:2px dashed #a2ffffbb;background:repeating-linear-gradient(115deg,#b9ffff20 0 8%,#70daff0a 8% 15%);animation:wind 2s linear infinite}
+#lane:before{content:'«';position:absolute;right:3%;top:25%;font:bold 5cqw/1 system-ui;color:#aaffff}
+@keyframes wind{to{background-position:-45cqw 0}}
+#actors{z-index:2}
+.plot.guide{box-shadow:inset 0 0 0 2px #ffe397,inset 0 0 20px #fff18852}
+.plot.guide:after{color:#fff4b3;font-weight:bold}
+.rating{color:#ffda78;font-size:32px;letter-spacing:5px;line-height:1.2;margin-bottom:10px}
+#choices{flex-wrap:wrap}
+#choices button{padding:11px 16px}
+#restart{min-height:40px}
+@media(max-width:760px){
+main{max-width:550px}
+#chapters{gap:5px;margin-bottom:5px}
+#chapters button{font-size:12px;gap:3px;border-radius:12px;padding:5px 0}
+#chapters svg{width:clamp(24px,8vw,40px)}
+#chapters small{font-size:10px}
+#mission{margin:0 1px 5px;gap:6px;font-size:12px;min-height:44px}
+#quick{padding:0 8px;min-height:40px}
+#brief{line-height:1.45}
+#field{aspect-ratio:1.65}
+.actions{gap:4px}.actions button{width:42px;height:44px}
+header{margin-inline:0}h1{font-size:26px;letter-spacing:.08em}.brand small{font-size:7px;letter-spacing:0}
+#choices{gap:8px}#choices button{padding:11px;font-size:14px}
+dialog{padding:18px}
+}
+@media(max-width:370px){
+.brand small,.label small{display:none}h1{font-size:23px}.actions button{width:39px}
+#chapters svg{width:22px}
+#field{aspect-ratio:1.8}.ribbon{min-height:54px;padding:7px 9px;gap:5px}
+#deck{margin-top:9px}footer{padding-top:5px}#mission{font-size:11px}
+}
+@media(max-height:520px) and (orientation:landscape){
+main{max-width:min(100%,152svh);padding-top:2px}
+header{margin:0 0 3px}h1{font-size:20px}
+#chapters{position:absolute;left:19%;right:33%;top:2px;margin:0;gap:3px}
+#chapters button{font-size:11px;padding:0;min-height:34px;border-radius:9px}
+#chapters svg,#chapters small,footer{display:none}
+#mission{min-height:30px;margin:0;gap:10px;font-size:12px}
+#quick{min-height:28px;padding:0 7px}
+.actions{gap:3px}.actions button{width:36px;height:34px}
+#field{margin-top:1%;aspect-ratio:3.9}
+.ribbon{min-height:35px;font-size:12px;padding:3px 12px}
+#start{font-size:12px;padding:5px 10px}
+#deck{margin-top:7px;grid-template-columns:repeat(5,1fr)}
+.card svg{width:min(40%,10svh)}.card{padding:3px 0}
+#stamp svg{width:45px}dialog{padding:10px 18px}#choices{margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){#lane{animation:none}}
+/* Keep the field steady when moving from planning to combat. */
+.playing #chapters{visibility:visible}
+.playing #chapters button{pointer-events:none}
+.playing #chapters button[aria-current=step]{opacity:1}
+.paused #lane,.paused .pop,.paused .burst{animation-play-state:paused}
+#field.aiming .plot{box-shadow:inset 0 0 0 1px #ffdc75}
+#field.aiming{cursor:crosshair}
+@media(min-width:761px) and (min-height:521px) and (max-height:900px){
+main{max-width:min(980px,103svh);padding-top:6px}
+header{margin-bottom:6px}.brand small{display:none}
+#mission{margin:0 4px 4px;min-height:39px}
+#chapters{margin-bottom:5px}#chapters svg{width:36px}
+#deck{margin-top:12px}.card{padding:6px 3px}.card svg{max-width:65px}
+.ribbon{min-height:56px;padding-block:8px}
+footer{padding-top:5px}
+}
+@media(min-width:761px) and (min-height:521px) and (max-height:700px){
+main{max-width:96svh}#chapters svg{width:30px}
+#field{aspect-ratio:3.4}.actor{width:9%}
+.card svg{max-width:44px}.label small{display:none}.label{font-size:12px}
+#deck{gap:5px}
+}
+@media(orientation:portrait) and (max-height:750px) and (max-width:760px){
+main{padding-top:4px;max-width:min(100%,55svh)}
+header{margin:1px 0 5px}
+#mission{min-height:40px;margin-bottom:2px}
+#chapters{margin-bottom:3px}
+#field{aspect-ratio:1.87}
+.ribbon{padding:6px 9px;min-height:52px}
+.card svg{max-width:8svh}.card{padding:3px 0 5px}
+#deck{margin-top:8px}
+}
+@media(orientation:portrait) and (max-height:600px){
+.brand small,.label small{display:none}
+#field{aspect-ratio:1.98}
+}
+@media(max-height:520px) and (orientation:landscape){
+#chapters{left:20%;right:32%}
+#chapters button{font-size:10px}
+}
+.playing #brief{font-size:max(13px,1em)}
+#field.aiming .plot{cursor:crosshair}
+#field{touch-action:manipulation}
+@media(max-height:520px) and (orientation:landscape) and (min-height:365px){
+#pause,#speed{width:42px;height:41px}#pause{margin-left:4px}
+#chapters{top:5px}
+}
+@media(max-height:520px) and (orientation:landscape) and (max-width:740px){
+#chapters{left:19%;right:34%}
+}
+@media(orientation:portrait) and (max-height:600px){footer{padding-top:12px}}
