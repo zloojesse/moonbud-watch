@@ -1,87 +1,37 @@
-/* Moonbud cinema styles are scoped to the independent top-layer dialog. */
-.mf-dialog {
-  --mf-paper:#fff1d4;
-  --mf-ink:#251e33;
-  box-sizing:border-box; position:fixed; inset:0; margin:auto;
-  width:min(94vw,880px); max-width:none; max-height:95vh; max-height:95dvh;
-  padding:0; overflow:auto; border:1px solid #aa8091; border-radius:16px;
-  background:#272035; color:var(--mf-paper); box-shadow:0 16px 80px #101021d9;
-  font:500 clamp(14px,2vw,18px)/1.4 system-ui,sans-serif;
+/* In-game theatre. Keep captions and transport outside the moving image. */
+dialog.mf-dialog{padding:0;margin:auto;width:min(96vw,990px,calc((97dvh - 207px)*1.7778));min-width:min(96vw,280px);max-width:none;max-height:97dvh;overflow:auto;position:fixed;inset:0;color:#fff1d6;background:#11142a;border:1px solid #978770;border-radius:20px;box-shadow:0 18px 80px #05041add;font:500 16px/1.45 system-ui,sans-serif}
+dialog.mf-dialog::backdrop{background:radial-gradient(ellipse at 50% 28%,#302950f5,#080b1afc);backdrop-filter:blur(10px)}
+.mf-dialog .mf-shell{background:linear-gradient(120deg,#232440,#15152c)}
+.mf-dialog header,.mf-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0;padding:5px 16px;position:static;inset:auto;height:auto;color:inherit;font-size:inherit}
+.mf-dialog header strong{color:#f5d9a0;letter-spacing:.1em;font-size:clamp(13px,2vw,17px);font-family:"Songti TC",serif}
+.mf-dialog header strong:before{content:'✧';color:#e5ad61;margin-right:10px}
+.mf-dialog .mf-print{background:#0d1022}
+.mf-dialog .mf-stage{position:relative;isolation:isolate;margin:0;width:100%;aspect-ratio:16/9;overflow:hidden;cursor:pointer}
+.mf-stage>svg{display:block;width:100%;height:100%}
+.mf-stage:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 16px #0a08252b;pointer-events:none;background:var(--grain);mix-blend-mode:soft-light;opacity:.26}
+.mf-dialog .mf-caption{display:grid;align-items:center;text-align:center;min-height:3.45em;letter-spacing:.055em;font:600 clamp(15px,2.45vw,23px)/1.55 "Songti TC","Noto Serif TC",serif;padding:.45em 1em;background:linear-gradient(#101327,#14182e);text-wrap:balance;color:#ffefc9}
+.mf-timeline{display:flex;gap:14px;align-items:center;padding:3px 20px;color:#b5acc7;letter-spacing:.14em;font:600 12px/1.4 system-ui}
+.mf-timeline input{flex:1;min-width:0;accent-color:#f9cc84;cursor:pointer;height:28px;margin:0;background:none}
+.mf-dialog footer{padding-bottom:12px;gap:8px}
+.mf-dialog button{color:#d7d3e7;font-size:14px;min-height:40px;padding:5px 13px;border-radius:12px;white-space:nowrap}
+.mf-dialog button:focus-visible{outline:2px solid #fae4b3;outline-offset:0}
+.mf-dialog button:hover{background:#ffffff14}
+.mf-dialog [data-mf=music]{margin-right:auto;color:#91e1d5}
+.mf-dialog [data-mf=next]{background:linear-gradient(140deg,#ffe6ad,#ecb272);color:#32203e;font-weight:bold}
+@media(max-width:560px){
+ .mf-dialog footer,.mf-dialog header{padding:5px 9px;gap:2px}
+ .mf-dialog footer{padding-bottom:9px}
+ .mf-dialog button{font-size:13px;padding:4px 8px;min-height:42px}
+ .mf-dialog .mf-caption{min-height:4.1em;font:600 15px/1.55 system-ui;letter-spacing:.015em}
+ .mf-timeline{padding:0 13px}
 }
-.mf-dialog::backdrop {background:#100d20e8;}
-.mf-dialog .mf-shell {display:flex;flex-direction:column;background:#292137;}
-.mf-dialog header,.mf-dialog footer {display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .85rem;background:#33283f;}
-.mf-dialog header {margin:0;}
-.mf-dialog footer {position:static;inset:auto;height:auto;color:inherit;font-size:inherit;}
-.mf-dialog footer span {display:inline;}
-.mf-dialog header strong {font-weight:750;color:#ffe5b1;letter-spacing:.08em;}
-.mf-dialog .mf-stage {width:min(100%,calc((95dvh - 9rem) * 1.7778));min-width:min(100%,200px);margin:0 auto;aspect-ratio:16/9;overflow:hidden;background:#22213b;cursor:pointer;}
-.mf-dialog .mf-stage svg {display:block;width:100%;height:100%;overflow:hidden;}
-.mf-dialog .mf-caption {box-sizing:border-box;padding:.48rem .8rem;min-height:2.45em;background:#211b2e;font-size:clamp(14px,2.45vw,22px);line-height:1.45;text-align:center;text-wrap:balance;}
-.mf-dialog .mf-controls {display:flex;gap:.4rem;white-space:nowrap;}
-.mf-dialog button {box-sizing:border-box;border:1px solid #a48191;border-radius:8px;min-height:38px;padding:.35em .7em;margin:0;background:#483953;color:var(--mf-paper);font:inherit;cursor:pointer;box-shadow:none;touch-action:manipulation;}
-.mf-dialog button:hover {background:#66506c;}
-.mf-dialog button:focus-visible {outline:2px solid #fff3bc;outline-offset:2px;}
-.mf-dialog [data-mf=next] {background:#f1c396;color:var(--mf-ink);border-color:#ffd9b0;font-weight:750;}
-.mf-dialog [data-mf=next]:hover {background:#ffe0ab;}
-.mf-dialog .mf-timeline {display:grid;gap:.2rem;flex:1;max-width:26%;min-width:4.6em;color:#efcdaa;font-size:.77em;}
-.mf-dialog progress {display:block;appearance:none;width:100%;height:.38rem;border:0;border-radius:4px;background:#513e59;accent-color:#ffd192;}
-.mf-dialog progress::-webkit-progress-bar {background:#513e59;border-radius:4px;}
-.mf-dialog progress::-webkit-progress-value {background:#ffd192;border-radius:4px;}
-.mf-dialog progress::-moz-progress-bar {background:#ffd192;border-radius:4px;}
-
-.mf-dialog .mf-camera {transform-box:view-box;transform-origin:center;animation:mf-reveal .44s ease both,mf-drift 4.7s ease-out both;}
-.mf-dialog .mf-close {animation-name:mf-reveal,mf-close;}
-.mf-dialog .mf-rise {animation-name:mf-reveal,mf-rise;}
-.mf-dialog .mf-ignite {animation:mf-ignite .65s ease var(--d,0s) both;}
-.mf-dialog .mf-douse {animation:mf-douse .45s ease var(--d,0s) both;}
-.mf-dialog .mf-nightlight {opacity:0;}
-.mf-dialog .mf-step {animation:mf-step 1s ease-in-out 3 alternate;transform-origin:center bottom;transform-box:fill-box;}
-.mf-dialog .mf-kneel {animation:mf-kneel 3.2s ease both;transform-origin:50% 95%;transform-box:fill-box;}
-.mf-dialog .mf-breath {animation:mf-breath 2.1s ease-in-out infinite;transform-origin:50% 95%;transform-box:fill-box;}
-.mf-dialog .mf-bloom {animation:mf-bloom 2s .6s cubic-bezier(.3,.9,.38,1.32) both;transform-box:fill-box;transform-origin:center bottom;}
-.mf-dialog .mf-map {animation:mf-map 2.1s .55s cubic-bezier(.2,.65,.25,1) both;transform-origin:center;transform-box:fill-box;}
-.mf-dialog .mf-letter {animation:mf-letter 2.45s .24s ease both;transform-origin:center;transform-box:fill-box;}
-.mf-dialog .mf-water {animation:mf-water 3.9s ease-in-out infinite alternate;}
-.mf-dialog .mf-paper {animation:mf-paper 4.2s ease both;transform-origin:center;transform-box:fill-box;}
-.mf-dialog .mf-fleet {animation:mf-fleet 2.7s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box;}
-.mf-dialog .mf-beast {animation:mf-beast 4.7s cubic-bezier(.38,.28,.62,.85) both;transform-origin:center;transform-box:fill-box;}
-.mf-dialog .mf-spark {animation:mf-spark 2.2s .55s ease-in-out infinite alternate;}
-.mf-dialog .mf-spark:nth-child(3n) {animation-delay:.9s;}
-.mf-dialog .mf-spark:nth-child(3n + 1) {animation-delay:1.25s;}
-.mf-dialog .mf-title {animation:mf-title 1.2s .9s ease both;}
-@keyframes mf-reveal {from{opacity:.07;}to{opacity:1;}}
-@keyframes mf-drift {from{transform:scale(1.055) translateX(6px);}to{transform:scale(1.08) translateX(-14px);}}
-@keyframes mf-close {from{transform:scale(1);}to{transform:scale(1.13) translateY(3px);}}
-@keyframes mf-rise {from{transform:scale(1.107) translateY(-10px);}to{transform:scale(1.015);}}
-@keyframes mf-ignite {0%{opacity:0;}68%{opacity:1;filter:brightness(1.28);}100%{opacity:1;}}
-@keyframes mf-douse {0%{opacity:1;}26%{opacity:.3;}44%{opacity:.8;}100%{opacity:0;}}
-@keyframes mf-step {0%{transform:translate(-13px,1px) rotate(-3deg);}100%{transform:translate(13px,-5px) rotate(3deg);}}
-@keyframes mf-kneel {0%,100%{transform:none;}35%,59%{transform:translate(10px,7px) rotate(13deg);}}
-@keyframes mf-breath {50%{transform:rotate(-2deg) translateY(-2px);}}
-@keyframes mf-bloom {from{transform:scale(.2) rotate(-35deg);opacity:0;}to{transform:none;opacity:1;}}
-@keyframes mf-map {from{transform:translate(-26px,103px) scale(.24) rotate(-38deg);opacity:0;}to{transform:none;opacity:1;}}
-@keyframes mf-letter {0%{transform:translate(43px,-12px) rotate(-13deg);}100%{transform:translate(-20px,13px) rotate(7deg);}}
-@keyframes mf-water {from{transform:translateX(-10px);}to{transform:translateX(18px) translateY(4px);}}
-@keyframes mf-paper {0%{transform:translate(-166px,-87px) scale(.42) rotate(-15deg);opacity:.14;}32%{transform:translate(-104px,10px) rotate(6deg);opacity:1;}65%{transform:translate(7px,2px) rotate(-4deg);}100%{transform:translate(102px,-20px) scale(.63) rotate(4deg);}}
-@keyframes mf-fleet {from{transform:translate(7px,1px) rotate(-2deg);}to{transform:translate(-8px,-6px) rotate(3deg);}}
-@keyframes mf-beast {0%,15%{transform:translate(31px,83px) rotate(3deg);}50%,72%{transform:translate(0,-11px) rotate(-6deg);}100%{transform:translate(-24px,40px) rotate(1deg);}}
-@keyframes mf-spark {from{opacity:.12;transform:translateY(9px);}to{opacity:.94;transform:translateY(-9px);}}
-@keyframes mf-title {from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
-
-@media (max-width:500px) {
- .mf-dialog {width:96vw;}
- .mf-dialog header,.mf-dialog footer {padding:.5rem;}
- .mf-dialog button {min-height:44px;}
- .mf-dialog .mf-caption {min-height:3.7em;}
+@media(max-height:500px) and (orientation:landscape){
+ dialog.mf-dialog{width:min(98vw,calc((98dvh - 57px)*1.77778));max-height:98dvh;border-radius:11px}
+ .mf-dialog header{position:absolute;inset:0 0 auto;z-index:2;background:linear-gradient(#131128aa,transparent);padding:0 10px;pointer-events:none}
+ .mf-dialog header strong{font-size:13px}.mf-dialog header button{pointer-events:auto}
+ .mf-dialog .mf-caption{position:absolute;bottom:53px;left:0;right:0;background:linear-gradient(transparent,#101327ec);font-size:14px;min-height:3em;padding:9px 8px 5px;text-shadow:0 1px 3px #100a26}
+ .mf-dialog footer{padding:5px 10px;height:53px}.mf-dialog button{min-height:35px;padding:3px 8px}
+ .mf-timeline{display:none}
 }
-@media (orientation:landscape) and (max-height:480px) {
- .mf-dialog {width:min(96vw,880px);}
- .mf-dialog header,.mf-dialog footer {padding:.25rem .5rem;}
- .mf-dialog .mf-caption {padding:.3rem .6rem;min-height:0;font-size:14px;}
- .mf-dialog .mf-stage {width:min(100%,calc((95dvh - 132px) * 1.7778));}
-}
-@media (prefers-reduced-motion: reduce) {
- .mf-dialog *, .mf-dialog *::before, .mf-dialog *::after {animation:none!important;transition:none!important;}
- .mf-dialog .mf-douse {opacity:0;}
-}
+@media(max-width:340px){.mf-dialog button{font-size:12px;padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){.mf-dialog *{animation:none!important;transition:none!important}}

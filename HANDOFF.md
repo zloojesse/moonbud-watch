@@ -1,6 +1,6 @@
 # 月芽守夜｜維護交接
 
-版本 6.0：兩章十二關，動畫三段九幕，18 封信。第三章只有迷霧，不可遊玩。這份文件描述專案，不代表 GitHub 或 Cloudflare 已授予任何新權限。
+版本 6.1：兩章十二關，動畫三段九幕，18 封信。第三章只有迷霧，不可遊玩。這份文件描述專案，不代表 GitHub 或 Cloudflare 已授予任何新權限。
 
 ## 執行與驗收
 
@@ -9,6 +9,7 @@
 ```sh
 node backend/test.mjs
 npm install --no-save --package-lock=false playwright-core
+node tests/cinema.cjs
 node tests/phone.cjs
 node tests/phone.cjs https://zloojesse.github.io/moonbud-watch/
 ```
@@ -32,3 +33,11 @@ node tests/phone.cjs https://zloojesse.github.io/moonbud-watch/
 3. 改動模擬或關卡後，確保舊前端相容，再於 backend/ 使用已授權的 Wrangler 執行 wrangler deploy。GET https://moonbud-ranks.zloojesse.workers.dev/campaign 是公開前十；POST /campaign?stage=N 由遊戲送回放。/ranks 是舊版兼容端點。
 4. 遞增 index.html 引用的 CSS/JS 版本，推送 main 至既有 GitHub Pages。唯一對外入口 https://zloojesse.github.io/moonbud-watch/ ，不在分享網址加版本號。確認 Pages 建置的 SHA，再跑上述線上測試；若仍是舊快取，等首頁同步後重驗。
 5. 出錯時用 git revert 回復指定更新，先確認新舊用戶端與已開放關卡的相容性。必要時另從 Cloudflare 版本紀錄回復相容 Worker；勿回滾玩家資料。靜態頁面回復不會自動回復 Worker。
+
+## 6.1 動畫製作
+
+- film-world.js：村莊、王城、海霧、黎明，每景 sky / far / near 三層。film-cast.js：主角與守燈人共用五種姿勢，filmCast.anchor(who,pose) 為局部手心座標。鈴蘭、星環后、燈船和潮獸使用原遊戲 art()，改圖記得一起比對。
+- film-direction.js：每鏡一次建立 SVG，seek(t) 接收鏡內秒數，操控攝影機、道具、粒子與關節。camera 的視差深度按層分開；轉場時間正規化必須限制在 0 到 1，否則星圖與光暈會在鏡頭結束前持續放大。
+- cinema.js / cinema.css：playFilm(key, done) 管唯一播放器。三段各三鏡，每鏡 6 秒。視窗隱藏時暫停；重播、跳過、Esc、結束必須只結算一次。音樂需使用者開聲，配樂不取代戰鬥音效。
+- film-audio.js：filmScore(ctx,key,index,startAt,offset) 使用 Web Audio 合成，回傳停止函式。時長變更須同步導演時間軸、配樂與播放器。不必上傳外部音樂。
+- tests/cinema.cjs：可傳入正式網址，檢查開聲、暫停、重播、橫豎尺寸、連續拖曳及鏡頭縮放上限。發版後再跑 tests/phone.cjs 驗收主線。
