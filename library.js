@@ -137,6 +137,7 @@ function flora(t){
 $('flora').onclick=()=>flora(selected<3?selected:0);
 
 function enterNight(){
+ MoonSound.enter();
  if(validName(nickname)){showSummary();sync()}
  else if(nickname==='')showSummary();
  else{nickname='';showSummary();identify()}

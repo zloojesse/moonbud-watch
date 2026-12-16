@@ -25,15 +25,9 @@ function change(i){
 }
 const plots=[],buttons=[],actors=$('actors'),modal=$('modal');
 let game,board,plants,enemies,money,lives,stars,time,next,phase,selected,kills,toastUntil,last=0,paused=false;
-let audio,sound=false;
+let lastShot=0,lastCrit=0;
 const yAt=r=>100*(r+.5)/3;
-function tone(hz,length=.1,kind='sine',gain=.05){
- if(!sound||!audio)return;
- const a=audio,o=a.createOscillator(),g=a.createGain();
- o.frequency.value=hz;o.type=kind;g.gain.value=gain;
- g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+length);
- o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+length);
-}
+const tone=MoonSound.tone;
 function fx(cls,x,y,txt=''){
  const el=document.createElement('div');el.className=cls;el.textContent=txt;
  if(cls==='pop'||cls==='pop critical'){
@@ -93,13 +87,16 @@ function choose(i){
 const sprites=new Map();
 function eventFx(kind,p,value){
  const y=yAt(p.r);
- if(kind==='fire')tone(p.type?760:510,.07,'sine',.012);
+ if(kind==='fire'&&performance.now()-lastShot>95){lastShot=performance.now();tone(p.type?740:494,.09,'sine',.032)}
  if(kind==='king')tone(98,.8,'triangle',.18);
  if(kind==='burst'){fx('burst',0,p.r*100/3);tone(196,.65,'triangle',.18)}
- if(kind==='kill'){fx('pop',Math.min(90,p.x),y,'+'+p.points+' 分');tone(730,.15)}
- if(kind==='crit')fx('pop critical',Math.min(91,p.x),y-10,'暴擊！');
+ if(kind==='kill'){fx('pop',Math.min(90,p.x),y,'+'+p.points+' 分');tone(740,.15)}
+ if(kind==='crit'){
+  fx('pop critical',Math.min(91,p.x),y-10,'暴擊！');
+  if(performance.now()-lastCrit>230){lastCrit=performance.now();tone(880,.2);tone(1318,.21,'sine',.06,.045)}
+ }
  if(kind==='refund')fx('pop',p.x,y,'+'+value);
- if(kind==='up'){fx('pop',p.x,y,'↑ Lv.'+p.lv);tone(980,.28)}
+ if(kind==='up'){fx('pop',p.x,y,'↑ Lv.'+p.lv);MoonSound.bells([587,740,880,1175],.075)}
  if(kind==='lost'){fx('pop',p.x,y,'✧');tone(135,.21)}
  if(kind==='leak'){if(stage.ships)updateDock(game.wave);breach=p.king;fx('pop',8,y,p.king?'−2 ♥':'−1 ♥');tone(100,.4)}
 }
@@ -148,12 +145,12 @@ function place(i){
  }
  const cast=selected===3;
  if(selected>=3)selected=0;
- render(true);tone(530,.17,'triangle',.1);
+ render(true);tone(587,.21,'triangle',.12);
  if(phase==='prep')say(guidance());
  else if(cast)say('星落！清除小怪，首領受 300 傷害。');
 }
 function reset(i=level){
- level=i;stage=levels[i];plan=stage.waves.flat();end=plan.at(-1)[0];
+ level=i;stage=levels[i];MoonSound.stage(!!stage.ships);plan=stage.waves.flat();end=plan.at(-1)[0];
  wave=-1;wind=-1;speed=1;boss=null;warning=false;breach=false;
  document.body.dataset.level=i+1;
  document.body.toggleAttribute('data-sea',!!stage.ships);
@@ -246,7 +243,7 @@ function dialog(title,copy,type,actions){
 }
 function resume(){modal.close();paused=false;document.body.classList.remove('paused');last=performance.now()}
 function finish(win,review=false){
- phase='over';refresh();tone(win?880:130,.6,'triangle',.13);
+ phase='over';refresh();if(!review)MoonSound.bells(win?[587,740,880,1318,1175]:[440,370,294],.15);
  const retry=()=>reset(level);
  if(win&&!review){
   if(stage.ships)collectMail();
@@ -305,9 +302,6 @@ cards.forEach(([name,role,cost],i)=>{
 $('help').onclick=()=>dialog('守夜指南','<p>每漏一隻扣一心，首領扣兩心。守完三波就能前往下一關。剩幾心就拿幾星。</p><p>點卡片再點空地。點場上植物會暫停，可花月露升到三級並回滿耐久。升級只在本局有效。</p><p>每 2.5 秒 +5 月露，擊退 +8。移植含升級費，開戰前全退、開戰後退一半。星落每關兩次，清一排小怪，對首領扣 300。</p><p>'+stage.brief+'</p>'+(stage.ships?'<p>每波護一艘船。敵人突破當下的燈船排，這波的信會落海。通關收信，重打可補，不影響解鎖。</p>':''),stage.icon,[['知道了',null]]);
 $('restart').onclick=()=>dialog('重新開始？','這一局的進度會重置。',4,[['取消',null],['重新開始',()=>reset(level)]]);
 $('start').onclick=()=>start();$('pause').onclick=pause;
-$('sound').onclick=()=>{
- try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();sound=!sound;$('sound').setAttribute('aria-pressed',sound);tone(630,.25)}catch{say('此瀏覽器無法播放音效。')}
-};
 modal.oncancel=e=>{e.preventDefault();if(phase!=='over'&&!$('register'))resume()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 document.addEventListener('keydown',e=>{

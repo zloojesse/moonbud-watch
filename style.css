@@ -238,3 +238,11 @@ details{font-size:13px;cursor:pointer}
  .stats{margin:5px 0}
  .stats svg{width:42px}
 }
+
+#soundGate{max-width:min(89vw,330px);padding:24px 20px 10px;border:1px solid #c7a570;box-shadow:0 16px 65px #0e0c22bf}
+#soundGate::backdrop{background:#10112b99}
+#soundGate strong{color:#fbd494;font:700 20px "Songti TC",serif}
+#soundGate p{font-size:14px;color:#eee6ff;margin:12px 0 18px}
+#soundGate button{display:block;width:100%;min-height:46px}
+#listen{border-radius:18px;background:linear-gradient(#fff0b9,#eeb876);font-weight:800;color:#402941}
+#quiet{color:#c4bfde;font-size:14px;margin-top:4px}

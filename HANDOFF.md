@@ -1,6 +1,6 @@
 # 月芽守夜｜維護交接
 
-版本 6.1：兩章十二關，動畫三段九幕，18 封信。第三章只有迷霧，不可遊玩。這份文件描述專案，不代表 GitHub 或 Cloudflare 已授予任何新權限。
+版本 6.2：兩章十二關，動畫三段九幕，18 封信。第三章只有迷霧，不可遊玩。這份文件描述專案，不代表 GitHub 或 Cloudflare 已授予任何新權限。
 
 ## 執行與驗收
 
@@ -38,6 +38,15 @@ node tests/phone.cjs https://zloojesse.github.io/moonbud-watch/
 
 - film-world.js：村莊、王城、海霧、黎明，每景 sky / far / near 三層。film-cast.js：主角與守燈人共用五種姿勢，filmCast.anchor(who,pose) 為局部手心座標。鈴蘭、星環后、燈船和潮獸使用原遊戲 art()，改圖記得一起比對。
 - film-direction.js：每鏡一次建立 SVG，seek(t) 接收鏡內秒數，操控攝影機、道具、粒子與關節。camera 的視差深度按層分開；轉場時間正規化必須限制在 0 到 1，否則星圖與光暈會在鏡頭結束前持續放大。
-- cinema.js / cinema.css：playFilm(key, done) 管唯一播放器。三段各三鏡，每鏡 6 秒。視窗隱藏時暫停；重播、跳過、Esc、結束必須只結算一次。音樂需使用者開聲，配樂不取代戰鬥音效。
+- cinema.js / cinema.css：playFilm(key, done) 管唯一播放器。三段各三鏡，每鏡 6 秒。視窗隱藏時暫停；重播、跳過、Esc、結束必須只結算一次。開聲時以原生音訊時間為準，靜音時改用畫面時鐘。
 - film-audio.js：filmScore(ctx,key,index,startAt,offset) 使用 Web Audio 合成，回傳停止函式。時長變更須同步導演時間軸、配樂與播放器。不必上傳外部音樂。
 - tests/cinema.cjs：可傳入正式網址，檢查開聲、暫停、重播、橫豎尺寸、連續拖曳及鏡頭縮放上限。發版後再跑 tests/phone.cjs 驗收主線。
+
+
+## 6.2 手機播放
+
+- 入口維持 https://zloojesse.github.io/moonbud-watch/ ，只在修改過的資源更新版本參數。sound.js 共用一個原生 audio 播放器；布陣和戰鬥循環播放村莊或霧海，同章不重頭，動畫切換音軌。音效用 Web Audio 疊加。音樂與音效預設開，只有玩家靜音才記 moonbud-muted=1，與星數、信件、暱稱無關。
+- 若手機拒絕自動播放，故事停在原處，提供「點一下，有聲開始」及「靜音繼續」。play() 必須在手勢中直接呼叫，不可等待其他非同步工作；受阻不代表玩家選了靜音。切到背景會暫停。
+- 重新製作：從專案根目錄執行 node tests/render-audio.cjs（Chrome、playwright-core、FFmpeg，讀 film-audio.js）與 python3 tests/compose-bgm.py（NumPy、FFmpeg）。將 audio/ 五首 MP3 一起提交。
+- 安裝 WebKit：node node_modules/playwright-core/cli.js install webkit。執行 node tests/audio.cjs https://zloojesse.github.io/moonbud-watch/ 或傳同源測試網站根網址。Chrome、WebKit 均為桌面模擬手機觸控，核對音檔、解碼波形、播放時鐘、布陣音效、靜音及重載、原速序幕接回配樂；Chrome 另量測媒體輸出波形。phone、cinema 測試固定走靜音路徑。
+- 實機另驗：iPhone Safari、Android Chrome、Telegram 內建瀏覽器，確認首次開啟或點一次聽見、三聲鈴與配樂、切背景再回來、靜音重開。桌面測試不能證明實機喇叭出聲。

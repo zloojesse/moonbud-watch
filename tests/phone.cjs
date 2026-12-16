@@ -10,6 +10,7 @@ const film=async key=>{
  await p.waitForSelector('[data-mf=auto]');await tap('[data-mf=auto]');
  for(let j=0;j<3;j++){await p.waitForTimeout(300);await photo(key+j);console.log(key,j,await get('document.querySelector(".mf-caption").textContent'));await tap('[data-mf=next]')}
 };
+await p.addInitScript(()=>localStorage.setItem('moonbud-muted','1'));
 await p.goto(url);
 if(process.argv[2]){
  assert.equal(p.url(),url);

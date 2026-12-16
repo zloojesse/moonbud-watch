@@ -2,7 +2,7 @@
 (()=>{
  const names={opening:'序幕　月芽村的三盞燈',crossing:'間章　霧海來信',ending:'終幕　第七盞燈'};
  const seconds=6;
- let active,ctx,withMusic=false;
+ let active;
  window.playFilm=(key,done)=>{
   const callback=typeof done==='function'?done:()=>{};
   if(!Object.hasOwn(names,key)){callback();return}
@@ -18,10 +18,10 @@
   const el=s=>dialog.querySelector(s),btn=s=>el('[data-mf="'+s+'"]'),stage=el('.mf-stage'),slider=el('input');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const run={finish};active=run;
-  let scene,index=-1,playing=true,frame=0,elapsed=0,start=0,lastPaint=-1,finished=false,stop=()=>{},hiddenPause=false;
+  let scene,index=-1,playing=true,frame=0,elapsed=0,start=0,lastPaint=-1,finished=false,hiddenPause=false;
   function finish(){
    if(finished)return;
-   finished=true;stop();cancelAnimationFrame(frame);
+   finished=true;MoonSound.leave();cancelAnimationFrame(frame);
    document.removeEventListener('visibilitychange',visibility);
    if(active===run)active=null;
    if(dialog.open)dialog.close();
@@ -29,14 +29,7 @@
    if(focus?.isConnected&&document.activeElement===document.body)focus.focus({preventScroll:true});
    callback();
   }
-  function music(){
-   stop();stop=()=>{};
-   if(playing&&withMusic&&ctx?.state==='running'&&elapsed<seconds){
-    stop=filmScore(ctx,key,index,ctx.currentTime+.015,elapsed)||stop;
-   }
-   btn('music').textContent=withMusic?'♫ 靜音':'♫ 開聲音';
-   btn('music').setAttribute('aria-pressed',String(withMusic));
-  }
+  function music(){MoonSound.film(key,playing,index*seconds+elapsed,music)}
   function paint(t){
    elapsed=t;slider.value=index*seconds+t;
    const drawTime=reduced?4.75:t;
@@ -45,11 +38,13 @@
   }
   function tick(now){
    if(finished||!playing)return;
+   const clock=MoonSound.clock();
+   if(clock!=null)start=now-(clock-index*seconds)*1000;
    const t=Math.min(seconds,Math.max(0,(now-start)/1000));
-   if(t>=seconds){advance();return}
+   if(t>=seconds){if(index===2)finish();else position(index+1,0,true);return}
    paint(t);frame=requestAnimationFrame(tick);
   }
-  function position(i,t){
+  function position(i,t,continuous=false){
    cancelAnimationFrame(frame);
    if(i!==index){
     index=i;lastPaint=-1;
@@ -61,7 +56,7 @@
    paint(t);start=performance.now()-t*1000;
    btn('auto').textContent=playing?'Ⅱ 暫停':'▶ 播放';
    btn('auto').setAttribute('aria-pressed',String(playing));
-   music();
+   if(!continuous)music();
    if(playing)frame=requestAnimationFrame(tick);
   }
   function advance(){if(index===2)finish();else position(index+1,playing?0:4.6)}
@@ -75,14 +70,7 @@
   btn('skip').onclick=finish;
   btn('replay').onclick=()=>{playing=true;position(0,0)};
   btn('auto').onclick=()=>{playing=!playing;position(index,elapsed)};
-  btn('music').onclick=async()=>{
-   if(withMusic){withMusic=false;music();return}
-   try{
-    ctx??=new (window.AudioContext||window.webkitAudioContext)();
-    await ctx.resume();withMusic=true;
-    if(!finished)music();
-   }catch{btn('music').textContent='無法播放'}
-  };
+  btn('music').onclick=MoonSound.toggle;
   slider.oninput=()=>{
    const v=Number(slider.value),i=Math.min(2,Math.floor(v/seconds));
    playing=false;position(i,v-i*seconds);
