@@ -112,6 +112,8 @@ body:has(#modal[open] .mu-upgrade) .actor{
 
 /* Desktop: float opposite the selected half of the six-column board. */
 @media (min-width:900px), (min-width:720px) and (not (pointer:coarse)){
+ /* Keep the mission row stable when upgrading hides Quick Setup. */
+ #mission{min-height:44px}
  body:has(#modal[open] .mu-upgrade){--mu-card-max:min(560px, 100dvh - 32px)}
  #modal[open]:has(.mu-upgrade){
   inset:0 max(12px, 50vw - 560px) 0 auto;margin:auto 0;
