@@ -4,7 +4,7 @@ function book(k){
  const found=levels.filter(s=>s.waves.flat().some(a=>a[2]===k));
  dialog(name,'<div class="catalog">'+foes.map(([label],j)=>'<button aria-label="'+label+'" aria-pressed="'+(k===j)+'">'+art(j+6)+'</button>').join('')+
  '</div><strong>生命 '+hp+'　移速 '+v+'　秒傷 '+bite+'</strong><p>'+note+'</p><small>出沒地點 · '+found.map(s=>s.name).join('、')+'</small>',k+6,[['返回遊戲',null]]);
- document.querySelectorAll('.catalog button').forEach((b,j)=>b.onclick=()=>book(j));
+ document.querySelectorAll('.catalog button').forEach((b,j)=>b.onclick=()=>book(j>=8?j+1:j));
 }
 $('book').onclick=()=>book(Math.max(...plan.map(a=>a[2])));
 $("ranks").onclick=()=>rank();
@@ -118,9 +118,10 @@ const tactics=[
  '一發能打中同排多隻，讓牠們慢 45%，持續 2.3 秒。放在鈴蘭前方，對晶甲獸也能打出完整傷害。',
  '種在射手右邊，用厚甲擋住敵人。燈蛾會飛過去，記得搭配霜花。耐久快耗盡時升級，立刻回滿。'
 ];
+forms[5]=['跳豆莢','雙翼跳豆','金冠跳豆'];roles[5]='鄰排彈射 · 擅長兩路合擊';tactics[5]='命中後再彈向隔壁排一隻敵人，彈射不暴擊。';
 function plantStats(t,lvs){
  const row=(label,stat)=>'<tr><th>'+label+'</th>'+lvs.map(l=>'<td>'+stat(l)+'</td>').join('')+'</tr>';
- return '<table class="stats">'+row('造型',l=>art(t,l)+'Lv.'+l+'<br>'+forms[t][l-1])+
+ return '<table class="stats">'+row('造型',l=>art(t===5?19:t,l)+'Lv.'+l+'<br>'+forms[t][l-1])+
   row('攻擊力',l=>t===2?'不攻擊':damage(t,l))+
   row('秒／發',()=>t===2?'—':(intervalTicks(t)/20).toFixed(2))+
   row('暴擊傷害',l=>t===2?'無':Math.round(damage(t,l)*critMultiplier[t]))+
@@ -132,9 +133,9 @@ function flora(t){
  dialog('植物圖鑑','<div id="switcher">'+forms.map(([name],j)=>'<button aria-pressed="'+(j===t)+'">'+name+'</button>').join('')+
   '</div><b>'+roles[t]+'</b>'+plantStats(t,[1,2,3])+'<p>'+tactics[t]+'</p>',t,[['返回遊戲',null]]);
  $('stamp').replaceChildren();
- [...$('switcher').children].forEach((b,j)=>b.onclick=()=>flora(j));
+ [...$('switcher').children].forEach((b,j)=>b.onclick=()=>flora(j===3?5:j));
 }
-$('flora').onclick=()=>flora(selected<3?selected:0);
+$('flora').onclick=()=>flora(selected<3||selected===5?selected:0);
 
 function enterNight(){
  MoonSound.enter();

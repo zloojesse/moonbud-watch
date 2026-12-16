@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="journey.css?v=6.0">
 <link rel="stylesheet" href="upgrade.css?v=6.3.3">
 <link rel="stylesheet" href="cinema.css?v=6.1">
-</head>
+<link rel="stylesheet" href="grove.css?v=7.0"></head>
 <body>
 <main>
 <header>
@@ -25,7 +25,7 @@
 </div>
 </header>
 <nav id="chapters" aria-label="選擇關卡"></nav>
-<section id="mission"><strong id="stage"></strong><span id="brief"></span><button id="quick">一鍵布陣</button></section>
+<div id="rootbar" hidden><span id="roottext"></span><span id="grovePoints"></span><button id="turn">轉動岔口</button></div><section id="mission"><strong id="stage"></strong><span id="brief"></span><button id="quick">一鍵布陣</button></section>
 <section class="island">
 <div class="sky" aria-hidden="true"><div class="moon"></div><div id="forest"></div></div>
 <div class="hud">
@@ -34,7 +34,7 @@
 <div id="hearts" aria-label="剩餘愛心">♥ ♥ ♥</div>
 </div>
 <div id="field">
-<div id="dock" hidden></div><div id="lane" hidden></div><div id="plots"></div><div id="actors"></div>
+<div id="dock" hidden></div><div id="lane" hidden></div><svg id="roots" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div id="plots"></div><div id="actors"></div>
 </div>
 <div class="ribbon"><span id="tip" role="status">先在每排種一株鈴蘭，再開始守夜。</span><button id="start">開始守夜　▶</button></div>
 </section>
@@ -42,20 +42,21 @@
 <aside><button id="flora">植物圖鑑</button><button id="book">怪物圖鑑</button><button id="profile" aria-label="更換暱稱">旅人</button><button id="ranks">闖關總榜</button></aside><footer><span id="record"></span><button id="restart">↻　重新開始</button></footer>
 </main>
 <dialog id="modal" aria-labelledby="title"><div class="inside"><div id="stamp"></div><h2 id="title"></h2><div id="copy"></div><div id="choices"></div></div></dialog>
-<script src="art.js?v=6.0"></script>
+<script src="art.js?v=7.0"></script>
 <script src="levels.js?v=6.0"></script>
 <script src="chapter2.js?v=6.0"></script>
-<script src="engine.js?v=6.0"></script>
-<script src="atlas-art.js?v=6.0"></script>
-<script src="sea-art.js?v=6.0"></script>
-<script src="atlas.js?v=6.0"></script>
+<script src="chapter3.js?v=7.0"></script>
+<script src="engine.js?v=7.0"></script>
+<script src="atlas-art.js?v=7.0"></script>
+<script src="sea-art.js?v=7.0"></script>
+<script src="atlas.js?v=7.0"></script>
 <script src="film-world.js?v=6.1"></script>
 <script src="film-cast.js?v=6.3.1"></script>
 <script src="sound.js?v=6.2"></script>
 <script src="film-direction.js?v=6.1"></script>
 <script src="cinema.js?v=6.2"></script>
-<script src="upgrade.js?v=6.3.3"></script>
+<script src="upgrade.js?v=7.0"></script>
 <script src="journey.js?v=6.0"></script>
-<script src="game.js?v=6.2"></script>
-<script src="library.js?v=6.2"></script>
+<script src="game.js?v=7.0"></script>
+<script src="library.js?v=7.0"></script>
 </body></html>

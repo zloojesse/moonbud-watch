@@ -6,7 +6,7 @@ import '../engine.js';
 
 const orders=[[6,0,12],[0,12,6],[12,0,6],[0,12,6],[12,0,6],[6,0,12]];
 const names=['紙船灣','逆潮堤','沉鐘礁','燈蛾港','琥珀渡','第七燈'];
-const stages=globalThis.moonLevels.slice(6);
+const stages=globalThis.moonLevels.slice(6,12);
 assert.deepEqual(stages.map(s=>s.name),names);
 
 for(const [i,stage] of stages.entries()){

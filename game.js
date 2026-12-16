@@ -9,7 +9,7 @@ try{
 }catch{saved=false}
 const cleared=()=>{const next=records.indexOf(0);return next<0?levels.length:next};
 const unlocked=()=>Math.min(levels.length-1,cleared());
-const bossLane=()=>plan.find(a=>[3,6,7].includes(a[2]))?.[1]??-1;
+const bossLane=()=>plan.find(a=>[3,6,7,11,12].includes(a[2]))?.[1]??-1;
 const currentStars=()=>records.reduce((a,b)=>a+b,0);
 function chapters(){
  const nav=$('chapters');
@@ -26,7 +26,7 @@ function change(i){
 const plots=[],buttons=[],actors=$('actors'),modal=$('modal');
 let game,board,plants,enemies,money,lives,stars,time,next,phase,selected,kills,toastUntil,last=0,paused=false;
 let lastShot=0,lastCrit=0;
-const yAt=r=>100*(r+.5)/3;
+const yAt=r=>100*(r+.5)/rows.length;
 const tone=MoonSound.tone;
 function fx(cls,x,y,txt=''){
  const el=document.createElement('div');el.className=cls;el.textContent=txt;
@@ -40,26 +40,27 @@ function fx(cls,x,y,txt=''){
 }
 function actor(type,x,r,hp,cls=''){
  const el=document.createElement('div');el.className='actor '+cls;
- el.innerHTML=art(type)+(hp?'<i hidden><b></b></i>':'');
+ el.innerHTML=art(type===5&&cls==='plant'?19:type)+(hp?'<i hidden><b></b></i>':'');
  el.style.left=x+'%';el.style.top=yAt(r)+'%';el.style.zIndex=r*3+(cls==='enemy'?3:1);
  el.firstChild.style.animationDelay=(-Math.random()*1.9)+'s';
  actors.append(el);return {type,x,r,hp,max:hp,el,cd:0,slow:0,hit:0};
 }
 function say(text,seconds=3){$('tip').textContent=text;toastUntil=time+seconds*(speed||1)}
 function guidance(){
- const missing=[0,1,2].filter(r=>!plants.some(p=>p&&p.r===r&&p.type<2));
- plots.forEach((p,i)=>p.classList.toggle('guide',phase==='prep'&&selected===0&&i%6===0&&missing.includes(rowOf(i))&&!plants[i]));
- $('quick').hidden=phase!=='prep'||!missing.length||missing.some(r=>plants[r*6])||money<35*missing.length;
+ const missing=rows.map((_,i)=>i).filter(r=>!plants.some(p=>p&&p.r===r&&(p.type<2||p.type===5)));
+ plots.forEach((p,i)=>p.classList.toggle('guide',phase==='prep'&&selected===0&&i%(stage.grove?5:6)===0&&missing.includes(rowOf(i))&&!plants[i]));
+ $('quick').hidden=phase!=='prep'||!missing.length||missing.some(r=>plants[r*(stage.grove?5:6)])||money<35*missing.length;
  if(phase==='prep'){
   if(!missing.length){
    const fee=Math.min(...plants.filter(p=>p&&p.lv<3).map(upgradeCost));
    if(level===0&&money<fee&&Number.isFinite(fee))return '先開戰，再存 '+(fee-money)+' 滴可升級。';
+   if(stage.grove)return stage.grove===6?'限時 100 秒！星落留給亮心。':'先升二、三排，點射手升級。';
    if(stage.ships)return '護船順序：'+stage.ships.map(r=>rows[r]).join(' → ')+' 排';
    return '點已種植物 ↑ 升級，查看時會暫停。';
   }
   if(money<35)return '還缺 '+missing.length+' 排，可移植或開戰再補。';
-  if(selected!==0||missing.some(r=>plants[r*6]))return '還缺 '+missing.length+' 排，記得補射手。';
-  return '點亮格種鈴蘭 · '+(3-missing.length)+'/3 排';
+  if(selected!==0||missing.some(r=>plants[r*(stage.grove?5:6)]))return '還缺 '+missing.length+' 排，記得補射手。';
+  return '點亮格種鈴蘭 · '+(rows.length-missing.length)+'/'+rows.length+' 排';
  }
 }
 function refresh(){
@@ -78,18 +79,24 @@ function refresh(){
 }
 function choose(i){
  if(paused||phase==='over')return;
- if(buttons[i].disabled)return;
+ if(buttons[i].hidden||buttons[i].disabled)return;
  if(i===selected&&i>=3){selected=0;refresh();say('已取消，選回鈴蘭。');return}
  selected=i;refresh();tone(390+i*52);
- say(['鈴蘭從左往右射擊，種在左側最安全。','霜花會凍慢整條路上的殭屍。','把岩莓種在右側，替後方植物擋傷害。',bossLane()>=0?'清一排小怪，對首領扣 300。':'點有殭屍的那一排，召喚流星！','點植物回收。開戰前全額，開戰後退一半。'][i],4);
+ say(['鈴蘭從左往右射擊，種在左側最安全。','霜花會凍慢整條路上的殭屍。','把岩莓種在右側，替後方植物擋傷害。',bossLane()>=0?'清一排小怪，對首領扣 300。':'點有殭屍的那一排，召喚流星！','點植物回收。開戰前全額，開戰後退一半。','跳豆命中後會彈向鄰排，種在二、三排。'][i],4);
 }
 
 const sprites=new Map();
 function eventFx(kind,p,value){
  const y=yAt(p.r);
  if(kind==='fire'&&performance.now()-lastShot>95){lastShot=performance.now();tone(p.type?740:494,.09,'sine',.032)}
+ if(stage.grove&&['crit','kill'].includes(kind)){
+  $('grovePoints').textContent=kind==='crit'?'✦ 暴擊':'+'+p.points+' 分';
+  return;
+ }
+ if(kind==='frenzy')say('狂化！生命 +1250，快用星落清掉！',4);
+ if(kind==='bounce')fx('pop',p.x,y,'✦');
  if(kind==='king')tone(98,.8,'triangle',.18);
- if(kind==='burst'){fx('burst',0,p.r*100/3);tone(196,.65,'triangle',.18)}
+ if(kind==='burst'){fx('burst',0,p.r*100/rows.length);tone(196,.65,'triangle',.18)}
  if(kind==='kill'){fx('pop',Math.min(90,p.x),y,'+'+p.points+' 分');tone(740,.15)}
  if(kind==='crit'){
   fx('pop critical',Math.min(91,p.x),y-10,'暴擊！');
@@ -117,11 +124,18 @@ function render(force=false){
    sprites.set(p,el);
   }
   el.style.left=p.x+'%';
+  if(stage.grove&&p.max){
+   el.style.top=yAt(p.r)+'%';
+   el.classList.toggle('frenzy',!!p.frenzy);
+   el.classList.toggle('bloom',p.bloom>game.tick);
+   el.classList.toggle('heartGlow',p.k===12);
+   el.classList.toggle('guarded',(p.k===10||p.k===11)&&game.armoured.includes(p.r));
+  }
   if(p.max){
    if(p.lv){
     if(+el.dataset.lv!==p.lv){
      el.dataset.lv=p.lv;
-     if(p.lv>1)el.firstChild.outerHTML=art(p.type,p.lv);
+     if(p.lv>1)el.firstChild.outerHTML=art(p.type===5?19:p.type,p.lv);
     }
    }
    else{el.classList.toggle('hit',p.hit>0);el.classList.toggle('slow',p.slow>0)}
@@ -139,18 +153,23 @@ function render(force=false){
 }
 function place(i){
  if(paused||phase==='over')return;
- if(plants[i]&&selected<3){showUpgrade(i);return}
- if(!game.act(selected,i)){
+ if(plants[i]&&(selected<3||selected===5)){showUpgrade(i);return}
+ if(!game.act(selected===5?6:selected,i)){
   say(selected===3?'本排沒有敵人，星落保留。':selected===4?'點要移植的植物。':money<cards[selected][2]?'月露不足，開戰後每 2.5 秒補 5 滴。':'敵人站在這裡，換一格吧。');return;
  }
  const cast=selected===3;
- if(selected>=3)selected=0;
+ if(selected===3||selected===4)selected=0;
  render(true);tone(587,.21,'triangle',.12);
  if(phase==='prep')say(guidance());
  else if(cast)say('星落！清除小怪，首領受 300 傷害。');
 }
 function reset(i=level){
- level=i;stage=levels[i];MoonSound.stage(!!stage.ships);plan=stage.waves.flat();end=plan.at(-1)[0];
+ level=i;stage=levels[i];
+ rows.splice(0,rows.length,...(stage.grove?['一','二','三','四']:['上','中','下']));
+ document.body.toggleAttribute('data-grove',!!stage.grove);
+ buttons[5].hidden=!stage.grove;
+ plots.forEach((b,j)=>{b.hidden=!stage.grove&&j>=18;b.classList.remove('soil')});
+ MoonSound.stage(!!stage.ships);plan=stage.waves.flat();end=plan.at(-1)[0];
  wave=-1;wind=-1;speed=1;boss=null;warning=false;breach=false;
  document.body.dataset.level=i+1;
  document.body.toggleAttribute('data-sea',!!stage.ships);
@@ -163,20 +182,22 @@ function reset(i=level){
  ({plants,enemies,lives,stars,money}=game);
  selected=0;time=next=kills=0;phase='prep';paused=false;document.body.classList.remove('paused','playing');
  plots.forEach((p,j)=>{p.classList.remove('full');p.setAttribute('aria-label',plotLabel(j))});
- for(let r=0;r<3;r++){actor(5,4.5,r,0,'lamp');actor(stage.preview[r],93,r,0,'preview enemy'+([9,12,13].includes(stage.preview[r])?' boss':''))}
- updateDock(0);
+ for(let r=0;r<rows.length;r++){if(!stage.grove||r===1||r===2)actor(5,4.5,r,0,'lamp');actor(stage.preview[r],93,r,0,'preview enemy'+([9,12,13].includes(stage.preview[r])?' boss':''))}
+ updateDock(0);groveUI();
+ if(stage.grove) say(stage.grove===1?'先升二、三排，跳豆能彈向鄰排。':stage.tips[0],5);
  $('wave').textContent='準備入夜';$('bar').style.width='0%';chapters();say(guidance());refresh();
 }
 $('quick').onclick=()=>{
  selected=0;
- for(let r=0;r<3;r++)if(!plants.some(p=>p&&p.r===r&&p.type<2))place(r*6);
- for(const i of stage.frostSlots??[[],[7],[7],[1,13]][level]??[1,7,13])if(!plants[i]&&money>=55)game.act(1,i);
+ for(let r=0;r<rows.length;r++)if(!plants.some(p=>p&&p.r===r&&(p.type<2||p.type===5)))place(r*(stage.grove?5:6));
+ if(stage.grove){game.act(6,6);game.act(1,11);if(stage.grove>=2&&game.route!==(stage.grove!==5))turnRoot()}
+ else for(const i of stage.frostSlots??[[],[7],[7],[1,13]][level]??[1,7,13])if(!plants[i]&&money>=55)game.act(1,i);
  render(true);say(guidance());
 };
 $('speed').onclick=()=>{speed=3-speed;$('speed').textContent=speed+'×';tone(480)};
 function start(confirmed=false){
  if(phase!=='prep')return;
- if(!plants.some(p=>p&&p.type<2)){
+ if(!plants.some(p=>p&&(p.type<2||p.type===5))){
   if($('quick').hidden){
    dialog('還沒有射手','岩莓不會射擊。可以用移植回收，或重新布陣。',2,[['自行調整',null],['重新布陣',()=>{reset();$('quick').click()}]]);
    return;
@@ -184,7 +205,7 @@ function start(confirmed=false){
   dialog('還沒有射手','要先在每排左側種一株鈴蘭嗎？',0,[['自行布陣',null],['自動布陣',()=>$('quick').click()]]);
   return;
  }
- const gaps=rows.filter((_,r)=>!plants.some(p=>p&&p.r===r&&p.type<2));
+ const gaps=rows.filter((_,r)=>!plants.some(p=>p&&p.r===r&&(p.type<2||p.type===5)));
  if(gaps.length&&!confirmed){
   dialog('還有 '+gaps.length+' 排沒守',gaps.join('、')+'排還沒有射手。',0,[['照樣開戰',()=>start(true)],['繼續布陣',null]]);
   return;
@@ -198,7 +219,7 @@ function start(confirmed=false){
   b.disabled=true;
   b.innerHTML=art(6+Math.max(...group.map(a=>a[2])))+'<span>第 '+(i+1)+' 波<small>'+group.length+' 隻'+(stage.ships?' · '+rows[stage.ships[i]]+'排船':stage.wind?' · '+rows[stage.wind[i]]+'排風':'')+'</small></span>';
  }
- last=performance.now();beginWave(0);tone(680,.4);refresh();
+ groveUI();last=performance.now();beginWave(0);tone(680,.4);refresh();
 }
 function beginWave(n){
  [...$('chapters').children].forEach((b,i)=>b.setAttribute('aria-current',i===n?'step':'false'));
@@ -226,8 +247,24 @@ function forecast(){
 }
 
 function step(){
- game.step();render();forecast();
- if(time>toastUntil)say(selected===3?'點一排施放星落':selected===4?'點植物回收一半月露':boss?.hp>0?rows[boss.r]+'排補岩莓，星落扣王 300！':stage.ships?'護住'+rows[stage.ships[wave]]+'排燈船，通關收信。':'點植物 ↑ 升級　·　擊退 +8 月露',1);
+ const oldWave=game.wave;
+ game.step();render(oldWave!==game.wave);forecast();
+ if(stage.grove){
+  if(stage.grove===6&&game.boss){
+   let dim=$('dimHeart');
+   if(!dim){dim=actor(18,91,2,0,'enemy boss').el;dim.id='dimHeart'}
+   dim.hidden=game.boss.hp<=0;dim.style.top=yAt(3-game.boss.r)+'%';
+  }
+  if(game.tick%20===0||oldWave!==game.wave)groveUI();
+  if(stage.grove>=2&&[500,1060].includes(game.tick)){
+   const swap=game.swap;
+   const waveNo=game.wave+1;
+   const entry=stage.waves[waveNo].find(x=>x[2]===10||x[2]===11)[1];
+   dialog('第 '+(waveNo+1)+' 波 · 轉枝',forkMap(entry,swap),19,[['保持原路',null],['轉動岔口',turnRoot]]);
+  }
+ }
+ if(time>toastUntil&&stage.grove)say(stage.grove===6?'亮心在第 '+(game.wave===1?'三':'二')+' 排 · 限時 100 秒':stage.tips[game.wave],2);
+ else if(time>toastUntil)say(selected===3?'點一排施放星落':selected===4?'點植物回收一半月露':boss?.hp>0?rows[boss.r]+'排補岩莓，星落扣王 300！':stage.ships?'護住'+rows[stage.ships[wave]]+'排燈船，通關收信。':'點植物 ↑ 升級　·　擊退 +8 月露',1);
  $('wave').textContent=next===plan.length?'最後 '+enemies.length+' 隻':'第 '+(wave+1)+' 波 / 3';
  $('bar').style.width=Math.min(100,Math.floor(time/end*100))+'%';
  if(game.over)finish(lives>0);
@@ -266,7 +303,7 @@ function finish(win,review=false){
  }
  const total=currentStars();
  const ending=stage.ending??epilogues[level]??'又一盞守夜燈亮了。';
- const advice=breach?'首領突破了'+rows[bossLane()]+'排！下次用霜花拖慢牠，後方補三株鈴蘭。':level===1?'風道依序走中、上、下排，提前放霜花。':'每排補第二株鈴蘭，敵人聚集時用星落解圍。';
+ const advice=stage.grove?(stage.grove===1?'先升二、三排鈴蘭，補跳豆莢照顧兩路。':time>=100?'時間到！亮心還剩 '+Math.ceil(game.boss.hp)+' HP。星落每次扣 300，瞄準發光排。':time<29?'先升二、三排，在入夜前讓金苔衛與背苔獸分路。':stage.grove===5?'直行、直行、交叉。狂化獸破陣前用星落解圍。':stage.grove===2?'把金苔衛和背苔獸分路，先升二、三排。':stage.grove===3?'讓背苔王落單，星落留在末波打王。':'先防漏怪：金格換位會加速，星落可清掉整排護衛。'):breach?'首領突破了'+rows[bossLane()]+'排！下次用霜花拖慢牠，後方補三株鈴蘭。':level===1?'風道依序走中、上、下排，提前放霜花。':'每排補第二株鈴蘭，敵人聚集時用星落解圍。';
  const result=win?'<div class="rating">'+'★'.repeat(lives)+'☆'.repeat(3-lives)+'</div>'+ending+(stage.ships?'<br><button id="openLetters">✉ 本局護送 '+letterCount(7&~game.lostShips)+' / 3　拆信 ›</button>':''):advice;
  const stats='<br>擊退 '+kills+' / '+plan.length+'　·　剩餘 '+lives+' 顆心';
  const buttons=[['重試本關',retry]];
@@ -288,14 +325,14 @@ function pause(){
 $('field').onclick=e=>{
  if(selected!==3||e.target.closest('.plot'))return;
  const rect=$('field').getBoundingClientRect();
- place(Math.max(0,Math.min(2,Math.floor((e.clientY-rect.top)*3/rect.height)))*6);
+ place(Math.max(0,Math.min(rows.length-1,Math.floor((e.clientY-rect.top)*rows.length/rect.height)))*(stage.grove?5:6));
 };
-const plotLabel=i=>'第 '+(rowOf(i)+1)+' 排，第 '+(i%6+1)+' 格';
-for(let i=0;i<18;i++){
+const plotLabel=i=>'第 '+(Math.floor(i/(stage.grove?5:6))+1)+' 排，第 '+(i%(stage.grove?5:6)+1)+' 格';
+for(let i=0;i<20;i++){
  const b=document.createElement('button');b.className='plot';b.onclick=()=>place(i);plots.push(b);$('plots').append(b);
 }
 cards.forEach(([name,role,cost],i)=>{
- const b=document.createElement('button');b.className='card';b.innerHTML=art(i)+'<div class="label">'+name+'<small>'+role+'</small><span class="price">'+(cost?'<span class="drop"></span>'+cost:'回收')+'</span></div>';
+ const b=document.createElement('button');b.className='card';b.innerHTML=art(i===5?19:i)+'<div class="label">'+name+'<small>'+role+'</small><span class="price">'+(cost?'<span class="drop"></span>'+cost:'回收')+'</span></div>';
  b.onclick=()=>choose(i);buttons.push(b);$('deck').append(b);
 });
 
@@ -314,8 +351,34 @@ function frame(now){
  const dt=Math.min(.08,Math.max(0,(now-last)/1000));last=now;
  if(phase==='run'&&!paused){
   carry+=dt*speed;
-  while(carry>=.05&&phase==='run'){carry-=.05;step()}
+  while(carry>=.05&&phase==='run'&&!paused){carry-=.05;step()}
  }else carry=0;
  requestAnimationFrame(frame);
+}
+function forkMap(entry,swap){
+ const chart=cross=>{
+  const dest=r=>r===0?1:r===3?2:cross?3-r:r;
+  const safe=dest(1)!==dest(entry);
+  return '<div><b>'+(cross?'交叉':'直行')+'</b><svg viewBox="0 0 152 94">'+[0,1,2,3].map(r=>{
+   const y=12+r*23,d=dest(r),c=r===1?'#ffda76':r===entry?'#ffa4a4':'#99bad0';
+   return '<path d="M112 '+y+' H94 L50 '+(12+23*d)+' H27" stroke="'+c+'" stroke-width="3" fill="none"/><text x="115" y="'+(y+5)+'" fill="'+c+'">'+(r===1?'衛':r===entry?'獸':r+1)+'</text>';
+  }).join('')+'<text x="4" y="40" fill="white">二</text><text x="4" y="63" fill="white">三</text></svg><strong style="color:'+(safe?'#99ffd5':'#ffbe88')+'">'+(safe?'分路 · 破甲':stage.grove===5?'同路 · 狂化！':'同路 · 有甲')+'</strong></div>';
+ };
+ return '<div class="forkmap">'+chart(game.route)+chart(!game.route)+'</div>'+(swap?'金格第 '+(swap[0]%5+1)+' 欄互換 · 射手加速 12 秒':'金苔衛和背苔獸分路就能破甲')+(stage.grove===6?'<br>下波亮心：第 '+(game.wave===0?'三':'二')+' 排':'');
+}
+
+function turnRoot(){if(game.act(7,0)){groveUI();tone(620,.15)}}
+function groveUI(){
+ const box=$('rootbar');box.hidden=!stage.grove;
+ if(!game.started)$('grovePoints').textContent='';if(!stage.grove)return;
+ $('turn').hidden=stage.grove<2||game.started;
+ $('turn').onclick=turnRoot;
+ const entry=stage.waves[game.wave].find(x=>x[2]===10||x[2]===11)?.[1];
+ $('roottext').textContent=stage.grove===1?'一、二 → 二排　｜　三、四 → 三排':(game.route?'交叉':'直行')+'　衛 → '+rows[game.branch(1)]+'　獸 → '+rows[game.branch(entry)]+'　'+(game.branch(1)===game.branch(entry)?(stage.grove===5?'狂化！':'同路有甲'):'分路破甲');
+ $('grovePoints').hidden=!game.started||stage.grove===6;
+ if(stage.grove===6&&game.started)$('roottext').textContent='♥ '+rows[game.wave===1?2:1]+'排亮心　'+Math.max(0,Math.ceil(game.boss?.hp??6350))+' HP　剩 '+Math.ceil(100-time)+' 秒';
+
+ plots.forEach((b,i)=>b.classList.toggle('soil',!!game.swap?.includes(i)));
+ $('roots').innerHTML=[0,1,2,3].map((r)=>'<path d="M100 '+(r*25+12.5)+' H78 L65 '+(game.branch(r)*25+12.5)+' H5" stroke="'+(game.branch(r)===1?'#aaffcf':'#ffd677')+'"/>').join('');
 }
 reset(unlocked());requestAnimationFrame(frame);

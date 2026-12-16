@@ -7,7 +7,7 @@ function showUpgrade(i){
  const held=game.money,fee=maxed?0:upgradeCost(p),gap=Math.max(0,fee-held);
  const name=cards[type][0],every=critEvery[type];
  const tile=plots[i],sprite=sprites.get(p),scrollX=window.scrollX,scrollY=window.scrollY;
- const preview=(l,label)=>'<div class="mu-form"><span class="mu-art" aria-hidden="true">'+art(type,l)+'</span><span><small>'+label+' · Lv. '+l+'</small><b>'+forms[type][l-1]+'</b></span></div>';
+ const preview=(l,label)=>'<div class="mu-form"><span class="mu-art" aria-hidden="true">'+art(type===5?19:type,l)+'</span><span><small>'+label+' · Lv. '+l+'</small><b>'+forms[type][l-1]+'</b></span></div>';
  const compare=(a,b)=>maxed||a===b?b:a+' → '+b;
  const stat=(label,value)=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>';
  const hp=Math.ceil(p.hp);
@@ -32,7 +32,7 @@ function showUpgrade(i){
  const measure=()=>modal.style.setProperty('--field-bottom',$('field').getBoundingClientRect().bottom+'px');
  measure();
  window.addEventListener('resize',measure);
- dialog(rows[rowOf(i)]+'排 · '+name,copy,type,actions);
+ dialog(rows[p.r]+'排 · '+name,copy,type,actions);
  const title=$('title');
  const pauseTag=document.createElement('span');
  pauseTag.className='mu-pause';pauseTag.textContent='Ⅱ　戰鬥已暫停';

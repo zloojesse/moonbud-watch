@@ -1,6 +1,6 @@
 'use strict';
 // Chapter pages have six stops and a seventh portal. Only levels[] can start battles.
-const chapterName=page=>['星環之夜','霧海來信'][page]??'第 '+(page+1)+' 章';
+const chapterName=page=>['星環之夜','霧海來信','會走路的森林'][page]??'第 '+(page+1)+' 章';
 const epilogues=[
  '最後一盞村燈亮起，燈芯裡竟藏著半張星圖。另一半，在霜橋對岸。',
  '橋下的冰裂開了。兩張星圖在風中合攏，指向一座沒有月光的山。',

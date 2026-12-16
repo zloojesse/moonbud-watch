@@ -1,5 +1,6 @@
 import '../levels.js';
 import '../chapter2.js';
+import '../chapter3.js';
 import '../engine.js';
 
 const origin='https://zloojesse.github.io';
@@ -9,14 +10,14 @@ const json=(obj,status=200)=>Response.json(obj,{headers,status});
 
 // The client never supplies a score. Rebuild the starting grid and replay legal inputs.
 export function replay(level,board,log,legacy=false){
- if(!Array.isArray(board)||board.length!==18||!Array.isArray(log)||log.length>256)return;
+ if(!Array.isArray(board)||board.length!==(level>=12?20:18)||!Array.isArray(log)||log.length>256)return;
  const n=new globalThis.MoonNight(level);n.legacy=legacy;
  for(const [i,v] of board.entries()){
   if(v===0)continue;
-  if(!Number.isInteger(v)||v<1||v>9||!n.act(Math.floor((v-1)/3),i))return;
+  if(!Number.isInteger(v)||v<1||(v>9&&(level<12||v<16||v>18))||!n.act(v>=16?6:Math.floor((v-1)/3),i))return;
   for(let k=0;k<(v-1)%3;k++)if(!n.act(5,i))return;
  }
- if(!n.plants.some(p=>p&&p.type<2))return;
+ if(!n.plants.some(p=>p&&(p.type<2||p.type===5)))return;
  n.start();
  for(const action of log){
   if(!Array.isArray(action)||action.length!==3)return;

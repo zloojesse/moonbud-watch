@@ -15,7 +15,7 @@ await p.goto(url);
 if(process.argv[2]){
  assert.equal(p.url(),url);
  const fs=require('node:fs');
- assert.equal(await p.evaluate('levels.length'),12);
+ assert.equal(await p.evaluate('levels.length'),18);
  for(const path of await get('Array.from(document.querySelectorAll("script[src],link[rel=stylesheet]"),n=>n.src||n.href)')){
   const response=await p.request.get(path);assert(response.ok(),path);
   assert((await response.body()).equals(fs.readFileSync(new URL(path).pathname.split('/').pop())),path);
@@ -59,9 +59,9 @@ let total=0;for(let l=0;l<12;l++){
  if(l<11)await tap('#choices .primary');
 }
 await photo('final');await tap('#choices .primary');
-await photo('atlas');assert.equal(await get('document.querySelectorAll(".fleet svg").length'),18);
-await tap('#nextPage');assert.equal(await get('document.querySelectorAll(".fog").length'),6);
-await p.reload();assert.equal(await get('level'),11);assert.equal(await get('currentStars()'),36);
+await tap('#showAtlas');await tap('#prevPage');await photo('atlas');assert.equal(await get('document.querySelectorAll(".fleet svg").length'),18);
+await tap('#nextPage');await tap('#nextPage');assert.equal(await get('document.querySelectorAll(".fog").length'),6);
+await p.reload();assert.equal(await get('level'),12);assert.equal(await get('currentStars()'),36);
 await tap('#storyBook');await photo('journal');assert.match(await get('$("copy").textContent'),/18 \/ 18/);
 await tap('[data-reel=ending]');await tap('[data-mf=skip]');await tap('#choices .primary');
 if(process.argv[2]){await tap('#ranks');await p.waitForFunction('document.querySelector("#list li")||document.querySelector("#notice")?.textContent.includes("搶第一")');console.log('loaded rankings',await get('$("list").childElementCount'))}
@@ -84,7 +84,7 @@ for(const [width,height] of [[320,568],[844,390],[390,844],[1280,800]]){
  assert(pos[2]<=pos[3]+1);
  await p.keyboard.press('Escape');await p.waitForSelector('#modal',{state:'hidden'});
  assert.deepEqual(await field.boundingBox(),before);
- await tap('#showAtlas');assert.equal(await get('document.querySelectorAll(".locked").length'),5);
+ await tap('#showAtlas');assert.equal(await get('document.querySelectorAll(".locked").length'),6);
  await tap('#choices .alt');
 }
 assert.deepEqual(errors,[]);console.log('12 stages OK',total);

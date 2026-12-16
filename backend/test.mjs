@@ -84,5 +84,31 @@ for(let i=0;i<6;i++){
  const result=await (await send(stage)).json();
  assert.deepEqual(result.me,{stage,score:sum});
 }
-assert.equal((await send(13)).status,404);
-console.log('Twelve stages verified; stage 13 denied; total:',sum);
+for(let i=12;i<18;i++){
+ const n=new globalThis.MoonNight(i);
+ for(const x of [0,5,10,15])assert(n.act(0,x));
+ assert(n.act(6,6));assert(n.act(1,11));
+ if(i>12&&i!==16)assert(n.act(7,0));
+ const board=n.plants.map(p=>p?p.type*3+p.lv:0);
+ n.start();
+ while(!n.over&&n.tick<2400){
+  if(i===17&&[1280,1440].includes(n.tick))n.act(3,5);
+  if(i>12&&[500,1060].includes(n.tick)&&!(i===16&&n.tick===500))assert(n.act(7,0));
+  if(n.tick%20===0){
+   for(const x of [5,10,6,11])if(n.act(5,x))break;
+   if(n.money>60)for(const x of [7,12,8,13])if(n.act(0,x))break;
+  }
+  n.step();
+ }
+ assert(n.over);assert.equal(n.lives,3);assert.equal(n.kills,n.plan.length);
+ assert.equal(replay(i,board,n.log)?.score,n.score);
+ assert(!replay(i,board,[[120,7,0]]));
+ assert(!replay(i,board.slice(0,18),n.log));
+ games.push({board,log:n.log,score:n.score});
+ assert.equal((await send(i+1,'b')).status,409);
+ sum+=n.score;
+ assert.deepEqual((await (await send(i+1)).json()).me,{stage:i+1,score:sum});
+ console.log(n.stage.name,n.lives,n.score);
+}
+assert.equal((await send(19)).status,404);
+console.log('Eighteen stages verified; stage 19 denied; total:',sum);
