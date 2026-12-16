@@ -1,6 +1,6 @@
 # 月芽守夜｜維護交接
 
-版本 6.2：兩章十二關，動畫三段九幕，18 封信。第三章只有迷霧，不可遊玩。這份文件描述專案，不代表 GitHub 或 Cloudflare 已授予任何新權限。
+版本 6.3：兩章十二關，動畫三段九幕，18 封信。第三章只有迷霧，不可遊玩。這份文件描述專案，不代表 GitHub 或 Cloudflare 已授予任何新權限。
 
 ## 執行與驗收
 
@@ -50,3 +50,7 @@ node tests/phone.cjs https://zloojesse.github.io/moonbud-watch/
 - 重新製作：從專案根目錄執行 node tests/render-audio.cjs（Chrome、playwright-core、FFmpeg，讀 film-audio.js）與 python3 tests/compose-bgm.py（NumPy、FFmpeg）。將 audio/ 五首 MP3 一起提交。
 - 安裝 WebKit：node node_modules/playwright-core/cli.js install webkit。執行 node tests/audio.cjs https://zloojesse.github.io/moonbud-watch/ 或傳同源測試網站根網址。Chrome、WebKit 均為桌面模擬手機觸控，核對音檔、解碼波形、播放時鐘、布陣音效、靜音及重載、原速序幕接回配樂；Chrome 另量測媒體輸出波形。phone、cinema 測試固定走靜音路徑。
 - 實機另驗：iPhone Safari、Android Chrome、Telegram 內建瀏覽器，確認首次開啟或點一次聽見、三聲鈴與配樂、切背景再回來、靜音重開。桌面測試不能證明實機喇叭出聲。
+
+## 6.3 守夜少女
+
+- film-cast.js 的 heroine 共用同一張四分之三側臉，眼睛在局部原點眨眼，視線依姿勢偏移。改動後比對序幕 4、7、15 秒及間章 4、15 秒的五種姿勢，避免把側面鼻尖疊在正面五官上。守燈人獨立繪製。
