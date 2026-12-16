@@ -34,7 +34,7 @@ export default {async fetch(req,env){
  const totals=`SELECT MAX(name) name, MAX(stage) stage, SUM(score) score, SUM(ticks) ticks
   FROM campaign GROUP BY player ORDER BY stage DESC,score DESC,ticks ASC,MIN(rowid) LIMIT 10`;
  if(campaign&&req.method==='GET')return json((await env.DB.prepare(totals).all()).results);
- if((!campaign&&url.pathname!=='/ranks')||!Number.isInteger(stage)||stage<1||stage>6)return json({},404);
+ if((!campaign&&url.pathname!=='/ranks')||!Number.isInteger(stage)||stage<1||stage>globalThis.moonLevels.length)return json({},404);
  const select='SELECT name,score,hearts,ticks FROM best WHERE stage=? ORDER BY score DESC,ticks,rowid LIMIT 10';
  if(req.method==='GET')return json((await env.DB.prepare(select).bind(stage).all()).results);
  if(req.method!=='POST'||req.headers.get('Origin')!==origin)return json({},403);

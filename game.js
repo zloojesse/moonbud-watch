@@ -7,19 +7,15 @@ try{
  const data=JSON.parse(localStorage.getItem(saveKey));
  records=records.map((_,i)=>[1,2,3].includes(data?.[i])?data[i]:0);
 }catch{saved=false}
-const unlocked=()=>Math.min(levels.length-1,records.findIndex(v=>!v)<0?levels.length-1:records.findIndex(v=>!v));
+const cleared=()=>{const next=records.indexOf(0);return next<0?levels.length:next};
+const unlocked=()=>Math.min(levels.length-1,cleared());
+const currentStars=()=>records.reduce((a,b)=>a+b,0);
 function chapters(){
- $('chapters').setAttribute('aria-label','選擇關卡');
- $('chapters').replaceChildren();
- levels.forEach((l,i)=>{
-  const b=document.createElement('button');
-  b.disabled=i>unlocked();
-  b.setAttribute('aria-current',i===level?'step':'false');
-  b.innerHTML=art(l.icon)+'<span><em>0'+(i+1)+' </em>'+l.name+'<small>'+(b.disabled?'尚未解鎖':records[i]?'★'.repeat(records[i])+'☆'.repeat(3-records[i]):'可挑戰')+'</small></span>';
-  b.onclick=()=>{if(i!==level)change(i)};
-  $('chapters').append(b);
- });
- $('record').textContent='戰役星數 '+records.reduce((a,b)=>a+b,0)+' / 18　·　'+(saved?'通關自動存檔':'僅本次有效');
+ const nav=$('chapters');
+ nav.setAttribute('aria-label','戰役進度');
+ nav.innerHTML='<button id="showAtlas" aria-haspopup="dialog"><b>✧　世界地圖</b><span>'+chapterName(Math.floor(level/6))+'</span><small>'+cleared()+' / '+levels.length+' 關　❯</small></button>';
+ $('showAtlas').onclick=()=>openAtlas();
+ $('record').textContent='戰役星數 '+currentStars()+' / '+levels.length*3+'　·　'+(saved?'通關自動存檔':'僅本次有效');
 }
 function change(i){
  if(phase==='run'||plants.some(Boolean))dialog('切換到'+levels[i].name+'？','本局會重新開始，已獲得的星星會保留。',levels[i].icon,[['取消',null],['切換關卡',()=>reset(i)]]);
@@ -167,7 +163,7 @@ function reset(i=level){
  document.body.dataset.level=i+1;scenery(i+1);
  buttons[3].querySelector('small').textContent=[2,5].includes(level)?'對王 −300':'清除一排';
  $('speed').textContent='1×';$('lane').hidden=true;
- $('stage').textContent='0'+(i+1)+' '+stage.name;
+ $('stage').textContent=String(i+1).padStart(2,'0')+' '+stage.name;
  $('brief').textContent=stage.brief;
  actors.replaceChildren();sprites.clear();game=new Night(level,eventFx);
  ({plants,enemies,lives,stars,money}=game);
@@ -179,7 +175,7 @@ function reset(i=level){
 $('quick').onclick=()=>{
  selected=0;
  for(let r=0;r<3;r++)if(!plants.some(p=>p&&p.r===r&&p.type<2))place(r*6);
- for(const i of [[],[7],[7],[1,13],[1,7,13],[1,7,13]][level])if(!plants[i]&&money>=55)game.act(1,i);
+ for(const i of stage.frostSlots??[[],[7],[7],[1,13]][level]??[1,7,13])if(!plants[i]&&money>=55)game.act(1,i);
  render(true);say('點植物升級 · 每株最高三級。');
 };
 $('speed').onclick=()=>{speed=3-speed;$('speed').textContent=speed+'×';tone(480)};
@@ -199,7 +195,7 @@ function start(confirmed=false){
   return;
  }
  board=plants.map(p=>p?p.type*3+p.lv:0);game.start();
- while($('chapters').childElementCount>3)$('chapters').lastChild.remove();
+ $('chapters').replaceChildren(...stage.waves.map(()=>document.createElement('button')));
  actors.querySelectorAll('.preview').forEach(a=>a.remove());phase='run';document.body.classList.add('playing');
  $('chapters').setAttribute('aria-label','本關波次');
  for(const [i,b] of [...$('chapters').children].entries()){
@@ -251,20 +247,26 @@ function finish(win,review=false){
  const retry=()=>reset(level);
  if(win&&!review){
   records[level]=Math.max(records[level],lives);
-  try{localStorage.setItem(saveKey,JSON.stringify(records));saved=true}catch{saved=false}
+  try{
+   // A different tab may have earned more stars or already seen a later chapter.
+   const previous=JSON.parse(localStorage.getItem(saveKey)||'[]');
+   records=records.map((v,i)=>Math.max(v,[1,2,3].includes(previous?.[i])?previous[i]:0));
+   const tail=Array.isArray(previous)?previous.slice(records.length):[];
+   localStorage.setItem(saveKey,JSON.stringify(records.concat(tail)));saved=true;
+  }catch{saved=false}
   chapters();
  }
- const total=records.reduce((a,b)=>a+b,0);
- const story=['村裡的燈火照亮了通往霜橋的路。','風雪停了。峰頂傳來一聲低吼。','山下亮起點點螢光，像另一片星空。','燈蛾散去，金色的山脊露出輪廓。','順著暖風，最後一扇城門打開了。','星環重現，六地燈火連成一道銀河。'];
+ const total=currentStars();
+ const ending=stage.ending??epilogues[level]??'又一盞守夜燈亮了。';
  const advice=breach?'首領突破了中排！下次用霜花拖慢牠，後方補三株鈴蘭。':level===1?'風道依序走中、上、下排，提前放霜花。':'每排補第二株鈴蘭，敵人聚集時用星落解圍。';
- const result=win?'<div class="rating">'+'★'.repeat(lives)+'☆'.repeat(3-lives)+'</div>'+story[level]:advice;
+ const result=win?'<div class="rating">'+'★'.repeat(lives)+'☆'.repeat(3-lives)+'</div>'+ending:advice;
  const stats='<br>擊退 '+kills+' / '+plan.length+'　·　剩餘 '+lives+' 顆心';
  const buttons=[['重試本關',retry]];
- if(win&&level<5)buttons.push(['下一關 ▶',()=>reset(level+1)]);
- else buttons.unshift(['回到選關',()=>reset(level)]);
+ if(win&&level+1<levels.length)buttons.push(['下一關 ▶',()=>reset(level+1)]);
+ else buttons.push(['世界地圖',()=>{reset(level);openAtlas(win?level+1:level)}]);
  if(win)buttons.unshift(['闖關總榜',()=>rank(true)]);
- dialog(win?(level===5?'六關全破！':stage.name+'守住了！'):'燈火熄滅了',result+stats+
- (win?'<div class="points">'+game.score.toLocaleString('en-US')+' 分</div><small>擊退 '+kills*100+' ＋ 速殺 '+game.swift+' ＋ 收尾 '+game.closing+'<br>用時 '+time.toFixed(2)+' 秒 · 戰役最佳 '+total+' / 18 星　·　'+(saved?'已儲存':'僅本次有效')+'</small><div id="sync" role="status"></div>':''),win?3:breach?9:6,buttons);
+ dialog(win?((level+1)%6===0?'第 '+Math.ceil((level+1)/6)+' 章守住了！':stage.name+'守住了！'):'燈火熄滅了',result+stats+
+ (win?'<div class="points">'+game.score.toLocaleString('en-US')+' 分</div><small>擊退 '+kills*100+' ＋ 速殺 '+game.swift+' ＋ 收尾 '+game.closing+'<br>用時 '+time.toFixed(2)+' 秒 · 戰役最佳 '+total+' / '+levels.length*3+' 星　·　'+(saved?'已儲存':'僅本次有效')+'</small><div id="sync" role="status"></div>':''),win?3:breach?9:6,buttons);
  if(win){
   if(!review)recordNight();
   showSummary();
@@ -272,8 +274,8 @@ function finish(win,review=false){
 }
 function pause(){
  if(phase!=='run'||paused)return;
- const leave=()=>dialog('放棄本局？','本局布陣會清空，已獲得的星星會保留。',4,[['放棄本局',()=>reset(level)],['返回暫停',pause]]);
- dialog('暫停守夜',stage.name+' · 第 '+(wave+1)+' 波 · 擊退 '+kills+' 隻',5,[['回到選關',leave],['繼續',null]]);
+ const leave=()=>dialog('放棄本局？','本局布陣會清空，已獲得的星星會保留。',4,[['放棄本局',()=>{reset(level);openAtlas()}],['返回暫停',pause]]);
+ dialog('暫停守夜',stage.name+' · 第 '+(wave+1)+' 波 · 擊退 '+kills+' 隻',5,[['世界地圖',leave],['繼續',null]]);
 }
 $('field').onclick=e=>{
  if(selected!==3||e.target.closest('.plot'))return;

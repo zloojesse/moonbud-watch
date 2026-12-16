@@ -1,0 +1,52 @@
+body:not(.playing) #chapters{display:flex}
+#chapters #showAtlas{
+ justify-content:space-between;align-items:center;min-height:42px;padding:6px 14px;font-size:14px;
+ border-color:#af92c27d;color:#ffdf99;background:linear-gradient(95deg,#473966,#30294f 65%,#39335a)
+}
+#showAtlas span{font-size:13px;color:#e3d7ff;letter-spacing:.12em}
+#chapters #showAtlas small{display:block;font-size:12px;color:#aff6de}
+#modal:has(.chart){width:min(96vw,480px);max-width:none;padding:12px;border-radius:22px;background:linear-gradient(#302952,#1d1937);border-color:#8573aa}
+#modal:has(.chart) #stamp{display:none}
+#modal:has(.chart) h2{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#modal:has(.chart) #choices{margin:12px 0 6px}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:#ffe4a9;letter-spacing:.1em;font-size:17px}
+.pager button{width:44px;height:36px;line-height:32px;font-size:28px;border-radius:13px;background:#ffffff12}
+.chart{position:relative;isolation:isolate;width:min(100%,max(275px,calc((94svh - 238px)*.837)));margin:auto;aspect-ratio:360/430;overflow:hidden;border-radius:16px;container-type:inline-size;box-shadow:0 0 0 1px #e3daff40}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.trail{fill:none;stroke-linecap:round}
+.stop{position:absolute;display:flex;align-items:center;flex-direction:column;width:24%;height:25cqw;margin:-6cqw 0 0 -12%;isolation:isolate;line-height:1.2}
+.pin{width:12cqw;height:12cqw;display:grid;place-items:center;border-radius:50%;background:#282446;border:2px solid #fbd389;box-shadow:0 3px 0 #241b45,0 0 14px #ffd2987a;position:relative;font-size:7cqw;color:white}
+.pin svg{width:100%;height:100%}
+.pin i{position:absolute;top:-1cqw;left:-2.5cqw;border-radius:50%;width:5cqw;height:5cqw;background:#ffdb8f;color:#32213f;font:bold 3.4cqw/5cqw system-ui}
+.town,.earned{font-weight:750;font-size:3.7cqw;padding:.6cqw 1.8cqw;border-radius:12px;color:#fff4cf;background:#1c1639e8;margin-top:1cqw}
+.earned{margin-top:-.4cqw;color:#ffdb78;font-size:3.5cqw;letter-spacing:.1em}
+.locked .pin{filter:grayscale(1);border-color:#b2b9d2}
+.locked .town,.fog .town{color:#e1deef}
+.nextStop .pin,.stop[aria-pressed=true] .pin{background:#386475;border-color:#9affea}
+.stop[aria-pressed=true] .pin{outline:2px solid #fff8bb;outline-offset:3px;box-shadow:0 0 22px 7px #ffdf9890}
+.stop[aria-pressed=true] .town{background:#ffe7ab;color:#322042}
+.misty>svg:first-child{filter:grayscale(.65) brightness(.68)}
+.misty::before,.fog::before{content:"";position:absolute;pointer-events:none;z-index:-1}
+.misty::before{inset:0;z-index:0;background:linear-gradient(155deg,#9ba5c8aa,#e4ecff90 40%,#807baabf 70%,#b6c7e9aa)}
+.misty>svg:first-child{z-index:-1}
+.fog::before{width:49cqw;height:32cqw;top:-9cqw;background:radial-gradient(ellipse at 33% 50%,#ccd4efed,transparent 43%),radial-gradient(ellipse at 60% 40%,#b8cae9fa,transparent 55%),radial-gradient(ellipse at 57% 67%,#adb6dadd,transparent 50%);animation:drift 6s ease-in-out infinite alternate}
+.fog:nth-child(odd)::before{animation-delay:-4s}
+.fog .pin{border:2px dashed #e0edff;background:#646890c9;box-shadow:none}
+.fog .pin i{background:#deebff}
+@keyframes drift{to{transform:translateX(3cqw)}}
+@media(prefers-reduced-motion:reduce){.fog::before{animation:none}}
+#journal{margin:10px auto 0;font-size:14px;line-height:1.5;max-width:28em;min-height:4.5em}
+#journal b{color:#ffdc98}
+#journal div{text-align:left}
+@media(max-width:370px),(max-height:680px){#modal:has(.chart){padding:8px}#journal{font-size:13px}#chapters #showAtlas{font-size:12px;padding:6px 9px}}
+@media(max-height:520px) and (orientation:landscape){
+ #modal:has(.chart){width:min(96vw,790px)}
+ #modal:has(.chart) .inside{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ #modal:has(.chart) #copy{display:contents}
+ .chart{grid-area:1/1/4/2;width:min(100%,69svh)}
+ .pager,#journal,#modal:has(.chart) #choices{grid-column:2;align-self:center}
+ .pager{grid-row:1}
+ #journal{grid-row:2}
+ #modal:has(.chart) #choices{grid-row:3}
+ #chapters #showAtlas{min-height:30px}
+}

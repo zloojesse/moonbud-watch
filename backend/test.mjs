@@ -66,3 +66,17 @@ for(const age of [0,20,400,500]){
  assert.equal(n.score,100+Math.max(0,400-age));
 }
 console.log('Campaign verification, ordering, rename, replay and speed tests passed.');
+
+// A newly published chapter must accept the previous campaign without wiping it.
+const old=new DatabaseSync(':memory:');
+old.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8').replace('stage >= 1','stage BETWEEN 1 AND 6'));
+old.exec("INSERT INTO campaign VALUES('a',6,'旅人',900,88)");
+old.exec(readFileSync(new URL('./expand-campaign.sql',import.meta.url),'utf8'));
+assert.equal(old.prepare('SELECT score FROM campaign WHERE stage=6').get().score,900);
+old.exec("INSERT INTO campaign VALUES('a',7,'旅人',800,89)");
+assert.equal((await send(7)).status,404);
+globalThis.moonLevels.push(globalThis.moonLevels[5]);
+games.push(games[5]);
+assert.equal((await send(7,'b')).status,409);
+assert.equal((await (await send(7)).json()).me.stage,7);
+console.log('Stage 7 fixture: unpublished denied; 6 required; prior campaign continued.');

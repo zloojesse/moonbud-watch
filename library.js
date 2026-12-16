@@ -37,11 +37,11 @@ function showSummary(){
   statusText
  ].filter(Boolean).join('｜');
 }
-function identify(first=false){
+function identify(){
  dialog('你的守夜人名字','<b>先比通過幾關，再比累積分數</b>'+
   '<form id="register"><input maxlength="12" aria-label="公開暱稱" placeholder="輸入公開暱稱" autocomplete="off" required></form>'+
   '<div id="notice" role="status"></div><small>本瀏覽器會記住你。通關自動公開暱稱、進度和分數，並傳送操作供驗分。改名沿用紀錄，下次通關更新。</small>'+
-  (unlocked()&&!me?'<p>舊星星保留。新總榜從第一關起依序計分。</p>':''),
+  (unlocked()&&!me?'<p>舊星星保留。可直接續玩，總榜從第一關起依序計分。</p>':''),
   5,[['訪客試玩',()=>{nickname='';remember('name','');showSummary()}],['開始闖關',null]]);
  const form=$('register'),input=form.querySelector('input');
  try{input.value=nickname||localStorage.getItem('moonbud-name')||''}catch{}
@@ -50,7 +50,7 @@ function identify(first=false){
   e.preventDefault();const name=input.value.trim();
   if(!validName(name)){$('notice').textContent='限 1–12 個字母、漢字、數字、_ 或 -';return}
   nickname=name;resume();
-  if(first&&level&&!me)reset(0);
+
   if(!remember('name',name))say('目前瀏覽器無法記住名字。');
   showSummary();sync();
  };
@@ -102,7 +102,7 @@ async function rank(fromResult=false){
   notice.textContent=items.length?'名次　　守夜人　　通關　　總分':'還沒有人登榜，來搶第一！';
   items.forEach(({name,score,stage},i)=>{
    const li=document.createElement('li');
-   for(const v of [i+1,name,stage===6?'全破':stage+' 關',score.toLocaleString('en-US')]){
+   for(const v of [i+1,name,stage+' 關',score.toLocaleString('en-US')]){
     const span=document.createElement('span');span.textContent=v;li.append(span);
    }
    list.append(li);
@@ -112,10 +112,9 @@ async function rank(fromResult=false){
 $('profile').onclick=()=>identify();
 window.addEventListener('online',sync);
 if(validName(nickname)){
- if(!me&&level)reset(0);
- else if(me&&me.stage<6&&me.stage<=unlocked())reset(me.stage);
+
  showSummary();sync();
-}else{nickname='';showSummary();identify(true)}
+}else{nickname='';showSummary();identify()}
 
 const forms=[['鈴蘭','雙鈴引路','月冠鈴姬'],['霜花','旋雪風車','極光雪冠'],['岩莓','苔盾莓將','山莓岩龜']];
 const roles=['單體連射 · 擅長集火首領','整排穿透 · 擅長群體緩速','前排防禦 · 擅長攔截地面敵人'];
