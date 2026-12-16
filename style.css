@@ -158,3 +158,51 @@ header{margin:1px 0 5px}
 #chapters{left:19%;right:34%}
 }
 @media(orientation:portrait) and (max-height:600px){footer{padding-top:12px}}
+
+/* Six-night trail, level markers and field journal */
+#chapters button{gap:4px;min-width:0;white-space:nowrap}
+#chapters svg{max-width:32%}
+aside{display:flex;justify-content:space-between;align-items:center;color:#bfb8d9;font-size:13px;margin:8px 0 0;gap:3px}
+aside button,#switcher button,.catalog button,#register button{padding:7px 12px;min-height:38px;border-radius:12px;background:#31294d;color:#ffe5ae;border:1px solid #ffffff25;font-weight:700}
+.plant[data-lv]:not([data-lv="1"])::after{content:attr(data-lv);position:absolute;top:0;right:0;border-radius:50%;font:900 clamp(10px,1.6cqw,15px)/1.35 system-ui;width:1.35em;text-align:center;background:#acfbe8;color:#25203e;box-shadow:0 0 0 2px #26243f}
+.plant[data-lv="3"]::after{background:#ffdb74!important;box-shadow:0 0 10px #ffda80!important}
+.plant[data-lv="3"] svg{filter:drop-shadow(0 0 5px #ffdb7580)}
+dialog{max-height:94svh;overflow:auto}
+#switcher,.catalog,#register{display:flex;gap:4px;margin:12px 0}
+#switcher button,.catalog button{flex:1;padding:3px;min-width:0}
+.catalog svg{display:block;width:100%}
+#switcher [aria-pressed=true],.catalog [aria-pressed=true]{border-color:#ffdb85;background:#675178}
+#register input{font:16px system-ui;border:1px solid #988fbd;border-radius:10px;background:#1c1838;color:white;padding:8px;min-width:0;flex:1;user-select:text}
+#register button{color:#aaf4df}
+#register[hidden]{display:none}
+#notice{color:#aaf4df;font-size:14px;margin-top:8px}
+#list{padding:0;margin:10px 0}
+#list li{display:grid;grid-template-columns:25px 1fr 45px 46px;align-items:center;gap:4px;border-bottom:1px solid #ffffff18;padding:6px 0;font-size:14px;font-variant-numeric:tabular-nums}
+#list span:nth-child(2){text-align:left;overflow-wrap:anywhere}
+#list span:nth-child(3){font-size:12px;color:#ff91ab}
+#list span:last-child{color:#ffe097;font-weight:bold}
+details{font-size:13px;cursor:pointer}
+@media(max-width:760px) and (min-height:521px){
+ body:not(.playing) #chapters{display:grid;grid-template-columns:repeat(3,1fr)}
+ aside{font-size:12px}aside button{padding:6px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body:not(.playing) #chapters{position:static;margin:2px 0}
+ body:not(.playing) #chapters button{min-height:28px}
+ aside{margin-top:4px}
+}
+@media(orientation:portrait) and (max-height:630px){
+ body:not(.playing) #chapters{display:flex}
+ body:not(.playing) #chapters button{font-size:10px;white-space:normal;line-height:1.2}
+ body:not(.playing) #chapters svg{display:none}
+ body:not(.playing) #chapters small{font-size:9px}
+ aside{margin-top:4px}
+}
+#chapters em{font-style:normal}
+@media(max-height:630px) and (orientation:portrait){
+ body:not(.playing) #chapters em{display:none}
+ body:not(.playing) #chapters button{min-height:40px}
+}
+@media(orientation:landscape) and (max-height:400px){
+ body:not(.playing) #field{aspect-ratio:4.25}
+}

@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS best(
+ stage INTEGER NOT NULL, player TEXT NOT NULL, name TEXT NOT NULL,
+ score INTEGER NOT NULL, hearts INTEGER NOT NULL, ticks INTEGER NOT NULL,
+ PRIMARY KEY(stage,player)
+);
+CREATE INDEX IF NOT EXISTS podium ON best(stage,score DESC,ticks);

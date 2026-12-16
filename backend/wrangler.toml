@@ -1,0 +1,13 @@
+name = "moonbud-ranks"
+main = "worker.mjs"
+compatibility_date = "2026-09-01"
+workers_dev = true
+preview_urls = false
+[[d1_databases]]
+binding = "DB"
+database_name = "moonbud-ranks"
+database_id = "d6d2557d-094f-49e6-a42e-2cfe53469d50"
+[[ratelimits]]
+name = "SUBMIT"
+namespace_id = "12841"
+simple = { limit = 12, period = 60 }

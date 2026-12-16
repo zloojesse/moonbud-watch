@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {replay} from './worker.mjs';
+for(let level=0;level<6;level++){
+ const n=new globalThis.MoonNight(level);
+ for(const i of [0,6,12])assert(n.act(0,i));
+ for(const i of [[],[7],[7],[1,13],[1,7,13],[1,7,13]][level])assert(n.act(1,i));
+ const board=n.plants.map(p=>p?p.type*3+p.lv:0);
+ const order=[[0,6,12],[0,12,6],[0,12,6],[6,0,12],[6,0,12],[6,0,12]][level];
+ n.start();
+ while(!n.over&&n.tick<4000){
+  n.step();
+  if(n.tick%200===0&&n.tick<=1200)assert(n.act(5,order[(n.tick/200-1)%3]));
+  if(level===5&&[1220,1520].includes(n.tick))assert(n.act(3,6));
+ }
+ assert.equal(n.lives,3);
+ assert.equal(n.kills,n.plan.length);
+ assert.equal(replay(level,board,n.log).score,n.score);
+ assert(!replay(level,Array(18).fill(9),[]));
+ assert(!replay(level,board,[[0,3,0]]));
+ assert(!replay(level,board,[[999999,0,0]]));
+ console.log(n.stage.name,n.kills,n.score);
+}
+for(const type of [0,1,2]){
+ const n=new globalThis.MoonNight(5);
+ assert(n.act(type,0));assert(n.act(5,0));assert(n.act(5,0));assert(!n.act(5,0));
+ assert(n.act(4,0));assert.equal(n.money,n.stage.money);
+}

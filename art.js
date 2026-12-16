@@ -55,9 +55,61 @@ const eclipseKing =
  dot(14,44,11,'#f69a73',2.5)+dot(16.4,42.4,8.1,'#321b3c')+
  path('M14 29L16 33L14 35L12 33ZM1 43L5 45L1 47ZM25 43L29 45L25 47Z','#ffd298',0)+
  path('M15 62Q20 57 25 63L23 68L16 68Z','#f0c8a7',2);
+const moonbudExtraArt=(()=>{
+ // Lantern moth: high flight silhouette, cassia lantern, trailing wake.
+ const moth=
+  `<path d="M5 66Q14 61 30 62M9 74L24 71M3 52L22 52" fill="none" stroke="#c3fdd0" stroke-width="2" opacity=".8"/>`+
+  path('M55 57Q18 55 11 12Q38 9 54 29Q54 11 74 5Q80 27 65 52Z','#50a69a')+
+  path('M54 53Q25 44 18 19Q44 24 57 46Q56 26 70 14Q70 37 60 52Z','#acf5c0',0)+
+  path('M48 46Q36 30 22 25M58 44Q59 30 67 24',none,1.7)+
+  path('M49 54Q26 50 18 62Q19 73 35 75Q52 71 59 62Z','#278378')+
+  dot(35,65,11,'#ffbf62',2)+dot(35,65,7,'#fff7a1')+
+  path('M43 59Q49 47 60 47L76 53L68 63L57 68Z','#684d80')+
+  path('M62 54Q56 45 62 37Q69 31 80 35Q91 41 85 52Q77 62 62 54Z','#868fba')+
+  path('M66 36Q64 22 56 23M78 35Q82 24 91 24',none,2)+
+  dot(56,23,2.5,'#f9ef8b',1)+dot(91,24,2.5,'#f9ef8b',1)+
+  dot(78,43,4,'#201d3f')+dot(79,42,1.5,'#fffbea')+path('M80 51L85 49',none,1.5)+
+  path('M30 49L31 53L35 54L31 55L30 59L29 55L25 54L29 53Z','#fcffaf',0);
+ // Crystalback: two overlapping tiers, with a visibly inset lower shell.
+ const crystalBeast=
+  path('M12 67L4 58L8 48L21 52L32 48L48 41L74 48L87 59L95 69L86 77L76 79L71 91H58L55 81L40 80L34 91H21L19 78Z','#494875')+
+  path('M23 70L30 78L26 87H20L17 75ZM70 76L66 87H59L55 79Z','#7f79a2',0)+
+  path('M12 61L20 39L37 44L48 31L66 42L78 40L84 60L73 73L47 78L24 74Z','#3b82a0')+
+  path('M16 62L29 54L41 64L56 60L68 55L77 61L70 70L47 75L24 71Z','#7cbbb9',0)+
+  path('M29 55L25 71M41 64L47 75M57 59L60 72M70 54L71 69',none,1.8)+
+  path('M15 53L15 37L25 23L36 30L43 12L57 7L65 28L76 18L86 32L80 52L66 60L43 64L28 61Z','#7999e2')+
+  path('M18 48L25 27L26 55ZM33 56L45 17L56 11L51 37L64 54ZM67 51L76 23L81 32Z','#c9faf1',0)+
+  path('M15 37L26 42L28 61M43 12L50 36L43 64M50 36L65 28L66 60M76 18L76 40L86 32M76 40L80 52',none,1.5)+
+  path('M64 71Q72 55 85 58L94 65L96 72L90 77L74 78Z','#a29dc8')+
+  path('M78 65L89 65L85 72L79 71Z','#242042',1.5)+dot(85,67,1.6,'#ecfdc9')+
+  path('M89 73L92 73',none,1.5);
+ // Queen: armillary halo, eight-point crown and a constellation train.
+ const queen=
+  `<g transform="rotate(-16 52 44)">
+   <ellipse cx="52" cy="44" rx="46" ry="16" fill="none" stroke="#a88bf9" stroke-width="4"/>
+   <ellipse cx="52" cy="44" rx="46" ry="16" fill="none" stroke="#f5d7ff" stroke-width="1.2"/>
+   <ellipse cx="52" cy="44" rx="29" ry="31" fill="none" stroke="#a88bf9" stroke-width="1.4" stroke-dasharray="1.5 3"/>
+  </g>`+
+  dot(13,57,4,'#b0eeff',1.3)+dot(88,28,5,'#ffc3ed',1.5)+
+  path('M45 44Q26 47 21 63L9 78L23 77L19 87L39 81L46 94L54 85L64 94L69 82L88 86L82 76L96 77L84 63Q75 46 58 44Z','#594897')+
+  path('M45 47L35 55L20 75L34 71L30 79L45 75L51 88L54 78L62 87L63 74L78 79L75 72L86 75L66 50Z','#8268c2',0)+
+  path('M35 55L39 67L28 73M66 54L67 64L77 71M53 62L59 71L55 79',none,1.5)+
+  dot(35,55,2,'#ffe4ff')+dot(39,67,2.2,'#dcf9ff')+dot(67,64,2.1,'#dcf9ff')+dot(77,71,1.8,'#ffe4ff')+
+  path('M36 30Q38 19 52 19Q70 19 70 33L65 47L55 52L46 49L38 42Z','#d0b3e7')+
+  path('M38 33L49 36L50 40L44 43L39 39ZM55 36L66 32L65 40L60 43L54 40Z','#392455',1.3)+
+  dot(46,38,1.7,'#c4eeff')+dot(60,38,1.7,'#c4eeff')+path('M50 45L56 45',none,1.5)+
+  path('M35 32L24 18L38 21L39 12L47 16L52 3L58 16L66 12L67 21L81 18L70 32Q53 26 35 32Z','#f3bdea')+
+  path('M52 12L58 22L52 28L46 22Z','#7064c9',1.5)+dot(52,21,2.5,'#e3f9ff')+
+  path('M44 59L53 51L62 59L53 69Z','#b5e9ff',2)+dot(53,59,2.7,'#ffeffe')+
+  `<path d="M10 54Q40 69 90 38" fill="none" stroke="#efd7ff" stroke-width="1.5" opacity=".85"/>`;
+ return [moth,crystalBeast,queen];
+})();
 function art(type){
- const shape=type===9?eclipseKing:([flower,frost,block,star,spade,lamp][type]??undead(type-6));
- return '<svg aria-hidden="true" viewBox="0 0 100 100" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round"><ellipse stroke="none" fill="#11152e55" cx="50" cy="87" rx="37" ry="8"/>'+shape+'</svg>';
+ const extra=moonbudExtraArt[type-10];
+ const shape=extra??(type===9?eclipseKing:([flower,frost,block,star,spade,lamp][type]??undead(type-6)));
+ const tag=extra?' data-moonbud-art="'+type+'"':'';
+ const shadow=type===10?'<ellipse stroke="none" fill="#11152e38" cx="52" cy="89" rx="24" ry="5"/>':'<ellipse stroke="none" fill="#11152e55" cx="50" cy="87" rx="37" ry="8"/>';
+ return '<svg aria-hidden="true" viewBox="0 0 100 100" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round"'+tag+'>'+shadow+shape+'</svg>';
 }
 
 const paper=(x,y,s,shape)=>`<g transform="translate(${x} ${y}) scale(${s})">${shape}</g>`;
@@ -107,18 +159,75 @@ const peak=()=>
  path('M0 129L112 117L169 122L270 104L312 112L341 108L428 130L514 112L584 119L645 96L683 83L744 100L774 104L819 129L881 120L1000 131V140H0Z','#2f2343',0)+
  path('M675 85L657 101L693 104L665 117L707 115L647 140H615L685 119L643 121L677 108L642 104Z','#925064',0)+
  path('M27 138L46 101L55 108L60 97L65 99L59 118L76 111L78 116L58 129L59 140ZM944 140L950 114L942 109L944 103L955 108L963 87L968 93L964 113L981 109L978 116L965 122L974 140Z','#231a34',0);
+const moonbudExtraScenery=(()=>{
+ const trace=(d,stroke,sw,opacity=1)=>`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" opacity="${opacity}"/>`;
+ const reeds=(x,y,s)=>paper(x,y,s,
+  trace('M0 0Q-9 -18 -12 -42M1 0Q9 -22 19 -40M-1 0Q0 -33 4 -54','#1f514e',2.8)+
+  path('M0 1Q-17 -16 -23 -14Q-18 -4 0 3Q16 -12 23 -9Q16 -1 1 4Z','#409274',0)+
+  path('M-14 -51Q-10 -55 -8 -50L-7 -41Q-11 -37 -14 -41ZM17 -48Q22 -51 24 -46L21 -37Q17 -35 15 -39ZM2 -63Q6 -66 9 -61L7 -51Q4 -48 1 -52Z','#4e9a79',0));
+ const pad=(x,y,s)=>paper(x,y,s,
+  path('M-21 1Q-23 -6 -8 -10Q8 -15 20 -8L5 -2L24 -2Q23 8 3 10Q-15 12 -21 1Z','#3f997a',0)+
+  trace('M-16 3Q-6 8 12 4','#8fc995',1.5,.8));
+ const swamp=()=>
+  path('M0 75Q76 34 153 69Q251 27 327 71Q448 43 502 77Q580 34 643 71Q740 36 814 67Q925 28 1000 66V140H0Z','#376766',0)+
+  path('M0 102Q104 73 209 89T383 86T590 93T778 91Q888 59 1000 85V140H0Z','#448681',0)+
+  path('M0 110Q180 84 319 101T610 103T1000 100V140H0Z','#367b79',0)+
+  trace('M81 106Q190 92 349 107T669 104M295 121Q507 132 710 113M642 125Q757 113 912 125M453 107Q569 110 683 100','#96d8b5',2.4,.67)+
+  path('M0 118Q82 103 154 112Q209 118 279 113Q251 124 161 126Q134 130 193 140H0ZM1000 108Q901 107 877 117Q855 126 745 133L711 140H1000Z','#245454',0)+
+  path('M0 118Q40 112 81 113L108 119L188 118Q98 129 0 128ZM1000 111Q917 112 877 130Q853 132 815 134L876 135Q913 121 1000 120Z','#3d846b',0)+
+  [[47,125,.88],[114,120,.56],[175,115,.46],[800,134,.64],[912,124,.88],[956,119,.53],[992,132,1.13]].map(a=>reeds(...a)).join('')+
+  [[182,133,.74],[315,122,.8],[425,133,1.1],[468,119,.59],[589,126,.8],[671,119,.58],[738,129,.85]].map(a=>pad(...a)).join('')+
+  [[137,85],[248,102],[305,77],[418,93],[589,86],[784,98],[851,80],[923,90]].map(([x,y],i)=>dot(x,y,6+i%3,'#d8f48c43')+dot(x,y,2.1,'#f5ffaf')+dot(x+10,y+5,1.25,'#caffb0')).join('');
+ const autumnTree=(x,y,s,foliage)=>paper(x,y,s,
+  path('M-3 0L-1 -21L-14 -32L-12 -37L1 -27L9 -50L14 -48L7 -24L14 -29L18 -25L5 -14L4 0Z','#62404e',0)+
+  path('M-30 -37Q-20 -46 -12 -44Q-10 -63 8 -54Q16 -67 34 -54Q42 -47 33 -41Q54 -38 44 -32Q33 -23 17 -28Q3 -19 -2 -29Q-26 -25 -30 -37Z',foliage,0)+
+  trace('M-24 -37Q-10 -43 -3 -40M13 -50Q24 -53 33 -47M20 -34Q30 -36 39 -34','#ffe0a3',1.7,.63));
+ const leaf=(x,y,s,c)=>paper(x,y,s,path('M-6 -1Q-2 -6 7 -2Q5 3 -5 2L-8 4Z',c,0));
+ const amberRidge=()=>
+  path('M0 83L68 53L116 48L153 34L217 33L266 55L334 61L411 91L490 86L543 67L596 62L644 42L712 45L749 37L836 53L909 29L970 28L1000 39V140H0Z','#b97364',0)+
+  path('M0 100L59 83L139 80L167 64L235 63L297 77L347 81L385 107L459 113L519 102L545 91L607 83L671 68L743 70L773 84L835 74L871 57L934 52L1000 63V140H0Z','#ce8e5b',0)+
+  path('M0 114L63 110L111 96L198 89L271 99L293 108L326 110L373 140H0ZM1000 82L926 86L871 100L800 102L750 93L684 97L661 112L624 120L602 140H1000Z','#925750',0)+
+  path('M0 119L63 114L111 101L198 94L271 104L289 114L321 115L346 136L301 125L270 122L245 112L121 108L85 119L0 128ZM1000 85L925 91L875 105L800 109L750 98L685 102L666 117L632 126L647 133L676 122L695 110L746 106L798 115L901 109L937 99L1000 97Z','#e9aa67',0)+
+  [[55,112,.69,'#d78259'],[147,96,.85,'#e6a558'],[229,96,.64,'#f1b761'],[283,109,.64,'#c96959'],[736,98,.7,'#e8ae5e'],[855,106,.62,'#d97c57'],[931,92,.84,'#f5b766'],[986,90,.73,'#d98055']].map(a=>autumnTree(...a)).join('')+
+  path('M0 131L107 124L206 118L264 120L318 128L368 140H0ZM1000 111L929 116L861 122L781 124L703 118L638 129L610 140H1000Z','#6e4549',0)+
+  trace('M17 83Q165 43 340 75T609 66Q697 48 793 53Q818 55 822 50Q826 42 809 42M281 106Q361 92 460 101T695 87Q781 67 944 72M353 133Q466 119 551 123T728 105','#fff0ad',2,.75)+
+  [[126,56,.72],[250,65,.75],[304,111,.84],[367,86,1],[421,104,.72],[517,95,.6],[592,102,.88],[650,86,.95],[750,52,.7],[796,72,.92],[892,63,.7],[955,71,.68]].map(([x,y,s],i)=>leaf(x,y,s,i%2?'#ffe3a0':'#ef9a63')).join('');
+ const spire=(x,y,s,c)=>paper(x,y,s,
+  path('M-16 0V-38L-11 -43L0 -71L11 -43L16 -38V0Z',c,0)+
+  path('M-16 -38L0 -44L16 -38L0 -50ZM0 -68L4 -54L0 -50L-4 -54Z','#b2a0e1',0)+
+  path('M-5 -17V-29L0 -35L5 -29V-17Z','#937ad0',0)+
+  path('M-2 -19V-28L0 -31L2 -28V-19Z','#f4d3ff',0)+
+  trace('M-11 -9H11','#a483dc',1.7));
+ const starCity=()=>
+  path('M0 94L56 77L94 79L125 64L174 78L244 70L299 79L353 66L413 83L470 79L509 58L580 75L632 69L678 83L736 67L791 80L851 60L904 78L969 67L1000 72V140H0Z','#56538b',0)+
+  trace('M94 34L167 46L220 23L276 50M762 27L811 42L886 25L940 42','#cbb6ff',1.3,.59)+
+  [[94,34,3],[167,46,2.6],[220,23,4.2],[276,50,2.7],[762,27,3.8],[811,42,2.5],[886,25,3.3],[940,42,2.3]].map(([x,y,r])=>spark(x,y,r,'#ead7ff')).join('')+
+  path('M233 107L338 82L412 79L440 66H578L601 78L669 82L763 107L713 119L605 123L546 137H459L404 123L290 119Z','#474079',0)+
+  trace('M246 107L347 89L405 87M595 87L674 89L751 107M284 114L425 119L463 128H542L587 119L718 114','#af96eb',2,.7)+
+  path('M405 86V64L441 55V48H468V34L501 16L535 34V49H564V55L599 65V86L541 96H457Z','#4d4183',0)+
+  [[363,90,.69,'#4b447d'],[405,83,.85,'#564990'],[454,91,.74,'#6853a1'],[549,91,.74,'#6853a1'],[599,84,.85,'#564990'],[644,90,.69,'#4b447d'],[501,89,1.16,'#5e4b97']].map(a=>spire(...a)).join('')+
+  `<ellipse cx="501" cy="57" rx="112" ry="16" transform="rotate(-7 501 57)" fill="none" stroke="#bc9af9" stroke-width="3" opacity=".65"/>`+
+  trace('M391 66Q448 80 604 48','#f8d6ff',2,.85)+spark(501,44,7,'#ffeaff')+dot(594,45,3.5,'#b9f3ff')+
+  path('M480 100V86Q501 64 523 86V100Z','#2d2759',0)+
+  trace('M489 96V88Q501 74 514 88V96M502 79V97','#ebbbff',1.5,.8)+
+  path('M0 127L98 102L177 105L223 97L266 106L317 128L348 140H0ZM1000 122L925 105L880 111L823 95L779 108L727 131L698 140H1000Z','#342e61',0)+
+  trace('M32 130L98 114L179 117L224 109L275 122M968 124L922 115L879 118L823 107L789 117','#9981d2',2,.58)+
+  [[99,111,.53,'#4b447c'],[212,111,.44,'#574788'],[781,118,.44,'#544581'],[915,116,.57,'#4b437c']].map(a=>spire(...a)).join('')+
+  path('M465 140L495 120H507L539 140Z','#7660a1',0)+trace('M498 126H505M488 132H515M478 138H525','#c7aafd',1.5,.76);
+ return [swamp,amberRidge,starCity];
+})();
 function scenery(level){
  const n=Number(level);
- const scene=n===2?1:n===3?2:0;
+ const scene=Number.isInteger(n)&&n>=1&&n<=6?n-1:0;
  const forest=$('forest');
  if(!forest)return;
  let seed=378+scene*719;
  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
- const color=['#ffdfae','#def8ff','#ffad8c'][scene];
+ const color=['#ffdfae','#def8ff','#ffad8c','#daffb4','#ffe4ae','#e6c6ff'][scene];
  let html='';
  for(let i=0;i<55;i++)html+=dot(rand()*1000,rand()*132,rand()*1.5+.55,color+(i%3?'80':'c0'));
  for(let i of [57,154,366,456,606,849,946])html+=spark(i,12+rand()*38,3+rand()*4,color);
- html+=[village,frostValley,peak][scene]();
+ html+=(scene<3?[village,frostValley,peak][scene]:moonbudExtraScenery[scene-3])();
  for(let i=0;i<24;i++){
   const x=rand()*1000,y=46+rand()*85;
   if(i%6===0)html+=spark(x,y,2.3+rand()*2.4,color+'a0');

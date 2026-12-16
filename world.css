@@ -45,6 +45,51 @@ body[data-level="3"] .island {
   --tile-inlay:#f5b7b940;
   --tile-mark:#ffc4b177;
 }
+body[data-level="4"] .island {
+  --sky-top:#163845;
+  --sky-low:#55867a;
+  --moon-core:#e8ffbb;
+  --moon-edge:#83c99b;
+  --moon-glow:#a8ee9c78;
+  --horizon:#245454;
+  --rim:#81bfa0;
+  --ground:#284e4c;
+  --ground-deep:#173739;
+  --tile-light:#346e61;
+  --tile-dark:#2b5b56;
+  --tile-inlay:#b6f4bc3e;
+  --tile-mark:#d7ffd47a;
+}
+body[data-level="5"] .island {
+  --sky-top:#50374f;
+  --sky-low:#c28164;
+  --moon-core:#fff1b1;
+  --moon-edge:#efb35d;
+  --moon-glow:#ffd28d85;
+  --horizon:#6e4549;
+  --rim:#db9a61;
+  --ground:#664944;
+  --ground-deep:#41313a;
+  --tile-light:#906045;
+  --tile-dark:#79513e;
+  --tile-inlay:#ffe5a73a;
+  --tile-mark:#fff0b37c;
+}
+body[data-level="6"] .island {
+  --sky-top:#281b4e;
+  --sky-low:#69528b;
+  --moon-core:#f6dcff;
+  --moon-edge:#a887ed;
+  --moon-glow:#ab83f88c;
+  --horizon:#342e61;
+  --rim:#a992e4;
+  --ground:#443a69;
+  --ground-deep:#282445;
+  --tile-light:#615183;
+  --tile-dark:#504271;
+  --tile-inlay:#d9baff3e;
+  --tile-mark:#efd9ff83;
+}
 .island .sky {
   inset:65px 0 auto;
   height:0;
@@ -73,6 +118,29 @@ body[data-level="3"] .island .moon {
     radial-gradient(circle at 36% 57%,var(--moon-core) 24%,var(--moon-edge) 75%);
   box-shadow:0 0 0 7px #ff556c28,0 0 0 15px #ff526e16,0 0 38px 5px var(--moon-glow);
 }
+body[data-level="4"] .island .sky {
+  background:radial-gradient(ellipse at 27% 28%,var(--moon-glow),transparent 39%);
+}
+body[data-level="4"] .island .moon {left:24%;top:6%;height:68%}
+body[data-level="5"] .island .sky {
+  background:radial-gradient(ellipse at 77% 17%,var(--moon-glow),transparent 50%);
+}
+body[data-level="5"] .island .moon {
+  left:74%;top:-6%;height:110%;
+  background:repeating-linear-gradient(-9deg,transparent 0 28%,#b65c552e 30%,transparent 35%),
+    radial-gradient(circle at 40% 34%,var(--moon-core) 26%,var(--moon-edge) 100%);
+}
+body[data-level="6"] .island .moon {
+  left:64%;top:6%;height:76%;
+  background:repeating-linear-gradient(-17deg,transparent 0 21%,#69539935 23%,transparent 31%),
+    radial-gradient(circle at 36% 28%,var(--moon-core) 24%,var(--moon-edge) 87%);
+  box-shadow:0 0 26px 5px var(--moon-glow);
+}
+body[data-level="6"] .island .moon::after {
+  content:"";position:absolute;inset:35% -36%;border:2px solid #e7c4fb;
+  border-top-color:#a883cb9e;border-radius:50%;transform:rotate(-17deg);
+  box-shadow:0 2px 0 #a98ef1a6,inset 0 -1px #f5d4ff;
+}
 .island #field {
   background:
     repeating-linear-gradient(117deg,transparent 0 20px,#fff3e505 21px 22px,transparent 23px 45px),
@@ -99,6 +167,22 @@ body[data-level="3"] .island .plot::before {
     radial-gradient(circle 2px at 21% 81%,#efaa91 45%,transparent 64%),
     radial-gradient(ellipse 4px 2px at 85% 16%,#b781a7 38%,transparent 75%);
 }
+body[data-level="4"] .island .plot::before {
+  background:radial-gradient(ellipse 8px 3px at 15% 76%,transparent 38%,#a1ebbe 56%,transparent 79%),
+    radial-gradient(ellipse 5px 2px at 25% 84%,#85cbb1 44%,transparent 70%),
+    radial-gradient(circle 2px at 83% 17%,#efffb5 52%,transparent 75%);
+}
+body[data-level="5"] .island .plot::before {
+  background:radial-gradient(ellipse 7px 2px at 15% 76%,#f1b975 45%,transparent 78%),
+    radial-gradient(ellipse 5px 2px at 22% 84%,#e6986b 45%,transparent 78%),
+    radial-gradient(ellipse 8px 1.5px at 81% 16%,#ffe4ab 47%,transparent 80%);
+}
+body[data-level="6"] .island .plot::before {
+  background:radial-gradient(ellipse 5px 1px at 16% 77%,#e8caf9 49%,transparent 80%),
+    radial-gradient(ellipse 1px 5px at 16% 77%,#e8caf9 49%,transparent 80%),
+    radial-gradient(circle 1.5px at 22% 83%,#bea7f0 40%,transparent 80%),
+    radial-gradient(ellipse 7px 3px at 84% 16%,transparent 38%,#c9adf7 56%,transparent 82%);
+}
 @media (hover:hover) {
   .island .plot:not(.guide):hover {box-shadow:inset 0 0 0 2px #fff4a2}
 }
@@ -110,6 +194,14 @@ body[data-level="3"] .island .plot::before {
 .enemy.boss.hit svg {filter:brightness(1.85) drop-shadow(0 0 6px #ff947f)}
 .enemy.boss i {box-shadow:0 0 0 1px #f7bb8b80}
 .actor.enemy.boss i b {background:linear-gradient(90deg,#ed566e,#ffbf83)}
+.enemy svg[data-moonbud-art="10"] {animation:moonbud-moth .34s ease-in-out infinite alternate}
+.enemy svg[data-moonbud-art="12"] {filter:drop-shadow(0 0 5px #b497f1c9)}
+.enemy.hit svg[data-moonbud-art="12"] {filter:brightness(1.8) drop-shadow(0 0 6px #e9baff)}
+.actor.enemy.boss:has(svg[data-moonbud-art="12"]) i b {background:linear-gradient(90deg,#aa79eb,#f0c8ff)}
+@keyframes moonbud-moth {
+  from {transform:translateY(0) rotate(-3deg)}
+  to {transform:translateY(-6%) rotate(3deg)}
+}
 @keyframes king-march {
   from {transform:rotate(-2.5deg) translateY(-1%)}
   to {transform:rotate(2.5deg) translateY(-5%)}
