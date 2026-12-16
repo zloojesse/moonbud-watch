@@ -29,6 +29,9 @@ function showUpgrade(i){
  }]);
  tile?.classList.add('mu-selected');
  sprite?.classList.add('mu-selected');
+ const measure=()=>modal.style.setProperty('--field-bottom',$('field').getBoundingClientRect().bottom+'px');
+ measure();
+ window.addEventListener('resize',measure);
  dialog(rows[rowOf(i)]+'排 · '+name,copy,type,actions);
  const title=$('title');
  const pauseTag=document.createElement('span');
@@ -39,6 +42,8 @@ function showUpgrade(i){
  if(gap)primary.disabled=true;
  $('choices').firstElementChild.focus({preventScroll:true});
  modal.addEventListener('close',()=>{
+  window.removeEventListener('resize',measure);
+  modal.style.removeProperty('--field-bottom');
   tile?.classList.remove('mu-selected');
   sprite?.classList.remove('mu-selected');
   pauseTag.remove();

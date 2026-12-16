@@ -1,24 +1,7 @@
-/* Only small touch screens and narrow windows reflow the board. */
 body:has(#modal[open] .mu-upgrade){
  --mu-side:max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
- --mu-top:max(10px, env(safe-area-inset-top), min(5dvh, 40px));
  --mu-bottom:max(8px, env(safe-area-inset-bottom));
  --mu-card-max:min(49dvh, 355px);
- --mu-field-room:calc(100dvh - var(--mu-top) - var(--mu-bottom) - var(--mu-card-max) - 12px);
-}
-@media (width < 900px) and (pointer: coarse), (width < 720px) {
-body:has(#modal[open] .mu-upgrade) main > :not(.island){visibility:hidden}
-body:has(#modal[open] .mu-upgrade) .island{
- position:fixed;inset:var(--mu-top) var(--mu-side) auto;margin-inline:auto;
- width:min(calc(100% - 2 * var(--mu-side)), 820px, 130dvh);
- height:min(var(--mu-field-room), max(180px, 49dvh), 420px);
- display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch;
- border:1px solid #a99bd581;border-radius:18px;
-}
-body:has(#modal[open] .mu-upgrade) .hud{padding-top:7px;padding-bottom:6px}
-body:has(#modal[open] .mu-upgrade) #field{height:auto;min-height:0;aspect-ratio:auto;margin:clamp(0px, 3dvh, 25px) 0 0}
-body:has(#modal[open] .mu-upgrade) .island .ribbon{min-height:0;padding:7px 3%;font-size:clamp(11px,2.5vw,14px)}
-body:has(#modal[open] .mu-upgrade) .island #start{display:none}
 }
 body:has(#modal[open] .mu-upgrade) .island .plot.mu-selected{
  box-shadow:inset 0 0 0 3px #ffe595,inset 0 0 16px #ffce715e;
@@ -26,11 +9,6 @@ body:has(#modal[open] .mu-upgrade) .island .plot.mu-selected{
 }
 body:has(#modal[open] .mu-upgrade) .actor.mu-selected svg{
  filter:drop-shadow(0 0 4px #ffdd88) drop-shadow(0 2px 2px #141021);
-}
-@media (width < 900px) and (pointer: coarse), (width < 720px) {
-body:has(#modal[open] .mu-upgrade) .actor{
- width:min(12%, calc((var(--mu-field-room) - 58px) / 3));
-}
 }
 
 #modal[open]:has(.mu-upgrade){
@@ -85,15 +63,7 @@ body:has(#modal[open] .mu-upgrade) .actor{
 #modal:has(.mu-upgrade) #choices .primary{flex:1;box-shadow:0 3px #b8704e}
 #modal:has(.mu-upgrade) #choices .primary:disabled{opacity:.68;background:#d9bf98;box-shadow:0 3px #77616b}
 @media (max-height:520px) and (orientation:landscape){
- body:has(#modal[open] .mu-upgrade){--mu-top:max(6px,env(safe-area-inset-top));--mu-card-max:min(53dvh,210px)}
-@media (width < 900px) and (pointer: coarse), (width < 720px) {
- body:has(#modal[open] .mu-upgrade) .island{width:min(calc(100% - 2 * var(--mu-side)), 165dvh);border-radius:12px}
- body:has(#modal[open] .mu-upgrade) .hud{padding:3px 0 4px}
- body:has(#modal[open] .mu-upgrade) .hud :is(.bank,.progress,#hearts){height:25px}
- body:has(#modal[open] .mu-upgrade) .island .ribbon{display:none}
- body:has(#modal[open] .mu-upgrade) #field{margin-top:2px}
- body:has(#modal[open] .mu-upgrade) .actor{width:min(9%, calc((var(--mu-field-room) - 32px) / 3))}
-}
+ body:has(#modal[open] .mu-upgrade){--mu-card-max:min(53dvh,210px)}
  #modal[open]:has(.mu-upgrade){width:min(100%, 165dvh);border-radius:12px}
  #modal:has(.mu-upgrade) .inside{padding:6px 9px;gap:4px}
  #modal:has(.mu-upgrade) #title{font-size:14px}
@@ -111,9 +81,9 @@ body:has(#modal[open] .mu-upgrade) .actor{
 }
 
 /* Desktop: float opposite the selected half of the six-column board. */
-@media (min-width:900px), (min-width:720px) and (not (pointer:coarse)){
+@media (min-width:900px), (orientation:landscape) and (max-height:520px), (min-width:720px) and (not (pointer:coarse)){
  /* Keep the mission row stable when upgrading hides Quick Setup. */
- #mission{min-height:44px}
+ @media (min-height:521px){#mission{min-height:44px}}
  body:has(#modal[open] .mu-upgrade){--mu-card-max:min(560px, 100dvh - 32px)}
  #modal[open]:has(.mu-upgrade){
   inset:0 max(12px, 50vw - 560px) 0 auto;margin:auto 0;
@@ -126,4 +96,16 @@ body:has(#modal[open] .mu-upgrade) .actor{
  .mu-form{gap:6px}
  .mu-form b{font-size:15px}
  .mu-upgrade{grid-template-columns:1fr}
+}
+
+@media (width < 900px) and (pointer:coarse), (width < 720px){
+ @media (orientation:portrait), (min-height:521px){
+  #modal[open]:has(.mu-upgrade){
+   --mu-card-max:clamp(148px, calc(100dvh - var(--field-bottom) - var(--mu-bottom) - 6px), 355px);
+   animation:none;
+  }
+  #modal:has(.mu-upgrade) .inside{padding-block:7px;gap:4px}
+  .mu-upgrade{gap:4px}
+  .mu-art{width:39px}
+ }
 }

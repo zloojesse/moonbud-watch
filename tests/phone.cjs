@@ -33,10 +33,13 @@ let total=0;for(let l=0;l<12;l++){
  const order=[[0,6,12],[0,12,6],[0,12,6],[6,0,12],[6,0,12],[6,0,12],[6,0,12],[0,12,6],[12,0,6],[0,12,6],[12,0,6],[6,0,12]][l];
  const slot=i=>tap('.plot:nth-child('+(i+1)+')');
  const upgrade=async i=>{
+  const field=p.locator('#field'),before=await field.boundingBox();
   await slot(i);
+  assert.deepEqual(await field.boundingBox(),before);
   assert(await get('paused'));assert.match(await get('$("choices").lastChild.textContent'),/升級/);
   if(l===6&&i===6&&await get('time<15')){await photo('up');const t=await get('time');await p.waitForTimeout(200);assert.equal(await get('time'),t)}
   await tap('#choices .primary');
+  assert.deepEqual(await field.boundingBox(),before);
  };
  for(let j=0;j<6;j++){
   await go((j+1)*10);await upgrade(order[j%3]);
@@ -74,12 +77,13 @@ for(const [width,height] of [[320,568],[844,390],[390,844],[1280,800]]){
  await p.waitForSelector('.mu-upgrade');
  assert(await get('paused'));
  const pos=await get('[$("field").getBoundingClientRect().bottom,modal.getBoundingClientRect().top,modal.scrollWidth,modal.clientWidth]');
- console.log('sheet',width,pos);if(width>=900){
-  assert.deepEqual(await field.boundingBox(),before);
+ console.log('sheet',width,pos);assert.deepEqual(await field.boundingBox(),before);
+ if(width>=900||width>height){
   assert((await p.locator('#modal').boundingBox()).x>=width/2);
  }else assert(pos[0]<=pos[1]+2);
  assert(pos[2]<=pos[3]+1);
  await p.keyboard.press('Escape');await p.waitForSelector('#modal',{state:'hidden'});
+ assert.deepEqual(await field.boundingBox(),before);
  await tap('#showAtlas');assert.equal(await get('document.querySelectorAll(".locked").length'),5);
  await tap('#choices .alt');
 }
