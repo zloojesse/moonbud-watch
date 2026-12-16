@@ -111,11 +111,6 @@ async function rank(fromResult=false){
 }
 $('profile').onclick=()=>identify();
 window.addEventListener('online',sync);
-if(validName(nickname)){
-
- showSummary();sync();
-}else{nickname='';showSummary();identify()}
-
 const forms=[['鈴蘭','雙鈴引路','月冠鈴姬'],['霜花','旋雪風車','極光雪冠'],['岩莓','苔盾莓將','山莓岩龜']];
 const roles=['單體連射 · 擅長集火首領','整排穿透 · 擅長群體緩速','前排防禦 · 擅長攔截地面敵人'];
 const tactics=[
@@ -140,3 +135,12 @@ function flora(t){
  [...$('switcher').children].forEach((b,j)=>b.onclick=()=>flora(j));
 }
 $('flora').onclick=()=>flora(selected<3?selected:0);
+
+function enterNight(){
+ if(validName(nickname)){showSummary();sync()}
+ else if(nickname==='')showSummary();
+ else{nickname='';showSummary();identify()}
+}
+if(cleared()>=6&&!readLocal('seen-crossing'))screenFilm('crossing',enterNight);
+else if(!cleared()&&!readLocal('seen-opening'))screenFilm('opening',enterNight);
+else enterNight();

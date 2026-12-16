@@ -1,4 +1,5 @@
 import '../levels.js';
+import '../chapter2.js';
 import '../engine.js';
 
 const origin='https://zloojesse.github.io';

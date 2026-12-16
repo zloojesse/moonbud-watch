@@ -170,6 +170,8 @@ const moonbudEvolutions=(()=>{
  return [[twinBell,moonBell],[snowWheel,auroraCrown],[mossGuard,berryTortoise]];
 })();
 function art(type,lv=1){
+ if(type===13)return tideArt();
+ if(type===14)return boatArt();
  const extra=moonbudExtraArt[type-10];
  const evolution=(lv===2||lv===3)?moonbudEvolutions[type]?.[lv-2]:undefined;
  const shape=evolution??extra??(type===9?eclipseKing:([flower,frost,block,star,spade,lamp][type]??undead(type-6)));

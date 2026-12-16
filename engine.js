@@ -13,7 +13,8 @@ const foes=[
  ['蝕月王',850,3.1,49,'第三關末波走中排。漏掉扣兩心，星落扣 300。先種霜花，再補兩株鈴蘭。'],
  ['燈蛾',120,8,16,'會飛越岩莓，仍會攻擊射手。用霜花減速，升級鈴蘭補傷害。'],
  ['晶甲獸',390,3.6,38,'晶甲讓鈴蘭傷害減少 30%。霜花能穿甲，星落可以直接清除。'],
- ['星環后',1850,3.3,58,'第六關末波走中排。半血以下加速 50%，漏掉扣兩心。升級岩莓阻擋，星落每次扣 300。']
+ ['星環后',1850,3.3,58,'第六關末波走中排。半血以下加速 50%，漏掉扣兩心。升級岩莓阻擋，星落每次扣 300。'],
+ ['潮獸王',2400,3,60,'追著燈火而來的深海巨獸。會吞掉兩顆心，星落每次扣 300。先升級鈴蘭，再用霜花和岩莓延長集火時間。']
 ];
 const xAt=i=>9+(i%6+.5)*77/6, rowOf=i=>Math.floor(i/6);
 const upgradeCost=p=>[25,40,20][p.type]+(p.lv-1)*15;
@@ -27,7 +28,7 @@ class Night {
  constructor(level,emit=()=>{}){
   this.stage=globalThis.moonLevels[level];this.plan=this.stage.waves.flat();
   Object.assign(this,{emit,plants:Array(18).fill(null),enemies:[],shots:[],money:this.stage.money,
-   lives:3,stars:2,kills:0,swift:0,tick:0,next:0,wave:0,started:false,over:false,log:[]});
+   lostShips:0,lives:3,stars:2,kills:0,swift:0,tick:0,next:0,wave:0,started:false,over:false,log:[]});
  }
  get wind(){return this.stage.wind?.[this.wave]??-1}
  get closing(){
@@ -75,7 +76,7 @@ class Night {
   if(t>=this.stage.waves[this.wave+1]?.[0][0])this.wave++;
   while(this.next<this.plan.length&&t>=this.plan[this.next][0]){
    const [,r,k]=this.plan[this.next++], [name,hp,speed,bite]=foes[k];
-   const e={born:this.tick,name,k,r,x:98,hp,max:hp,speed,bite,king:k===3||k===6,slow:0,hit:0};
+   const e={born:this.tick,name,k,r,x:98,hp,max:hp,speed,bite,king:k===3||k===6||k===7,slow:0,hit:0};
    this.enemies.push(e);if(e.king){this.boss=e;this.emit('king',e)}
   }
   for(const p of this.plants){
@@ -106,6 +107,7 @@ class Night {
     if(p.hp<=0){this.emit('lost',p);this.plants[i]=null}
    }
    if(e.x<6){
+    if(this.stage.ships?.[this.wave]===e.r)this.lostShips|=1<<this.wave;
     this.lives=Math.max(0,this.lives-(e.king?2:1));this.emit('leak',e);
     if(!this.lives){this.over=true;return}
    }

@@ -1,0 +1,47 @@
+/* The story shelf and the live battlefield share the same small-screen footprint. */
+body{background:radial-gradient(ellipse at 40% -20%,#534171,transparent 60%),linear-gradient(163deg,#161332,#0a1024)}
+body[data-sea]{background:radial-gradient(ellipse at 65% -14%,#295870,transparent 60%),linear-gradient(160deg,#111830,#0b1227)}
+body[data-sea] h1{text-shadow:0 3px #27667c}
+body[data-sea] #chapters #showAtlas{background:linear-gradient(100deg,#254865,#1b364b);border-color:#77b3b4}
+#chapters #storyBook{flex:0 0 24%;background:linear-gradient(135deg,#473856,#342843);border-color:#946877;color:#ffdfac;font-size:14px}
+#start,#quick{min-height:44px}
+#dock{position:absolute;left:0;right:0;height:33.333%;pointer-events:none;background:linear-gradient(90deg,#ffc4653b,#ffd0820d 70%,#ffe5981f);border-block:2px solid #ffdb86bd;z-index:1;transition:top .6s}
+.actor.lamp.carrier{filter:drop-shadow(0 0 5px #ffdd89);width:10%}
+#dock.adrift,.carrier.adrift{filter:grayscale(1);opacity:.64}
+.fleet{position:absolute;width:14%;display:flex;pointer-events:none;filter:drop-shadow(0 0 3px #fff9af)}
+.fleet svg{width:58%;flex-shrink:0;margin-left:-20%;animation:breathe 2.6s ease-in-out infinite alternate}
+.fleet svg:nth-child(2){margin-top:20%;animation-delay:-1s}
+#openLetters,.mapLetter{padding:6px 13px;color:#aff8e4;background:#2b465b;border:1px solid #b4ffec66;border-radius:14px;font-weight:700;margin:6px 0 0}
+#modal:has(.films) #stamp svg,#modal:has(.paper) #stamp svg{width:62px}
+.films,.postbox{display:grid;gap:7px;margin:10px 0}
+.films button,.postbox button{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(135deg,#433961,#342d53);border:1px solid #9185b266;color:#ffebc2;border-radius:12px}
+.films span,.films small,.postbox small{font-size:12px;color:#a3f6e0}
+.films button:disabled,.postbox button:disabled{opacity:.65}
+.letterhead{color:#ffd684;margin-top:18px}
+.postbox{grid-template-columns:repeat(3,1fr)}
+.postbox button{display:block;padding:7px 2px;font-weight:700}
+.postbox small{display:block}
+.paper{background:linear-gradient(140deg,#fff1c9,#f4d29f);color:#4e3352;text-align:left;padding:14px 19px;border-radius:6px 20px;box-shadow:0 4px #d69579}
+.paper small{color:#814a4d;font-weight:bold}
+#copy .paper p{margin:1px 0 10px;line-height:1.55}
+#copy .paper p:last-child{margin:0}
+@media(max-width:760px){
+ #chapters #storyBook{font-size:12px}
+ #chapters #showAtlas{padding:6px 10px;min-height:44px;font-size:13px}
+ #showAtlas span,#chapters #showAtlas small{font-size:11px;letter-spacing:0}
+ #brief{overflow-wrap:anywhere}
+ #storyBook{white-space:nowrap}
+ .films b{font-size:13px}
+}
+@media(max-width:360px){
+ #showAtlas span{display:none}
+ .films button{padding-inline:6px}
+ .films b,.films small{font-size:12px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #chapters #storyBook{font-size:11px;flex-basis:26%}
+ #chapters #showAtlas{min-height:32px}
+ #start,#quick{min-height:33px}
+ #showAtlas span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.fleet svg{animation:none}#dock{transition:none}}

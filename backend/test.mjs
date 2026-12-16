@@ -74,9 +74,15 @@ old.exec("INSERT INTO campaign VALUES('a',6,'旅人',900,88)");
 old.exec(readFileSync(new URL('./expand-campaign.sql',import.meta.url),'utf8'));
 assert.equal(old.prepare('SELECT score FROM campaign WHERE stage=6').get().score,900);
 old.exec("INSERT INTO campaign VALUES('a',7,'旅人',800,89)");
-assert.equal((await send(7)).status,404);
-globalThis.moonLevels.push(globalThis.moonLevels[5]);
-games.push(games[5]);
-assert.equal((await send(7,'b')).status,409);
-assert.equal((await (await send(7)).json()).me.stage,7);
-console.log('Stage 7 fixture: unpublished denied; 6 required; prior campaign continued.');
+const {play}=await import('./chapter2-test.mjs');
+for(let i=0;i<6;i++){
+ const {n,board}=play(i,0,true);
+ const stage=i+7;
+ games.push({board,log:n.log,score:n.score});
+ assert.equal((await send(stage,'b')).status,409);
+ sum+=n.score;
+ const result=await (await send(stage)).json();
+ assert.deepEqual(result.me,{stage,score:sum});
+}
+assert.equal((await send(13)).status,404);
+console.log('Twelve stages verified; stage 13 denied; total:',sum);

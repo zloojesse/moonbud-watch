@@ -1,0 +1,106 @@
+/* The native dialog still owns inertness and keyboard dismissal. The field
+   and the sheet occupy separate viewport bands while the upgrade is open. */
+body:has(#modal[open] .mu-upgrade){
+ --mu-side:max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+ --mu-top:max(10px, env(safe-area-inset-top), min(5dvh, 40px));
+ --mu-bottom:max(8px, env(safe-area-inset-bottom));
+ --mu-card-max:min(49dvh, 355px);
+ --mu-field-room:calc(100dvh - var(--mu-top) - var(--mu-bottom) - var(--mu-card-max) - 12px);
+}
+body:has(#modal[open] .mu-upgrade) main > :not(.island){visibility:hidden}
+body:has(#modal[open] .mu-upgrade) .island{
+ position:fixed;inset:var(--mu-top) var(--mu-side) auto;margin-inline:auto;
+ width:min(calc(100% - 2 * var(--mu-side)), 820px, 130dvh);
+ height:min(var(--mu-field-room), max(180px, 49dvh), 420px);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch;
+ border:1px solid #a99bd581;border-radius:18px;
+}
+body:has(#modal[open] .mu-upgrade) .hud{padding-top:7px;padding-bottom:6px}
+body:has(#modal[open] .mu-upgrade) #field{height:auto;min-height:0;aspect-ratio:auto;margin:clamp(0px, 3dvh, 25px) 0 0}
+body:has(#modal[open] .mu-upgrade) .island .ribbon{min-height:0;padding:7px 3%;font-size:clamp(11px,2.5vw,14px)}
+body:has(#modal[open] .mu-upgrade) .island #start{display:none}
+body:has(#modal[open] .mu-upgrade) .island .plot.mu-selected{
+ box-shadow:inset 0 0 0 3px #ffe595,inset 0 0 16px #ffce715e;
+ background-color:#496779;
+}
+body:has(#modal[open] .mu-upgrade) .actor.mu-selected svg{
+ filter:drop-shadow(0 0 4px #ffdd88) drop-shadow(0 2px 2px #141021);
+}
+body:has(#modal[open] .mu-upgrade) .actor{
+ width:min(12%, calc((var(--mu-field-room) - 58px) / 3));
+}
+
+#modal[open]:has(.mu-upgrade){
+ position:fixed;inset:auto var(--mu-side) var(--mu-bottom);
+ margin:0 auto;width:min(100%, 820px, 130dvh);
+ max-width:calc(100% - 2 * var(--mu-side));max-height:var(--mu-card-max);
+ padding:0;overflow:hidden;text-align:left;border:1px solid #8073ae;border-radius:19px;
+ color:#fff2d4;background:linear-gradient(150deg,#3a345e,#282444 75%);
+ box-shadow:0 10px 40px #08061d99,inset 0 1px #c3b7fb22;
+}
+#modal[open]:has(.mu-upgrade)::backdrop{background:transparent;backdrop-filter:none}
+#modal:has(.mu-upgrade) .inside{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ gap:7px;padding:12px clamp(9px,3vw,19px);max-height:calc(var(--mu-card-max) - 2px);
+}
+#modal:has(.mu-upgrade) #stamp{display:none}
+#modal:has(.mu-upgrade) #title{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;
+ margin:0;font-size:clamp(14px,2.8vw,18px);line-height:1.25;color:#a2f5dc;
+}
+.mu-pause{color:#ffdc91;font-size:clamp(10px,2.35vw,12px);white-space:nowrap}
+#modal:has(.mu-upgrade) #copy{
+ min-height:0;overflow:auto;overscroll-behavior:contain;line-height:1.3;
+}
+.mu-upgrade{display:grid;gap:6px}
+.mu-forms{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px}
+.mu-forms.mu-max{grid-template-columns:1fr}
+.mu-form{display:flex;align-items:center;gap:clamp(4px,1.5vw,12px);min-width:0}
+.mu-form b{display:block;color:#fff1ce;font-size:clamp(12px,3vw,18px)}
+.mu-form small{display:block;color:#d1c5e7;font-size:clamp(10px,2.4vw,12px);margin-bottom:2px}
+.mu-art{display:block;width:clamp(45px,11vw,69px);flex:none;line-height:0;filter:drop-shadow(0 3px 3px #130d2c85)}
+.mu-art svg{width:100%;height:auto}
+.mu-arrow{font-weight:900;color:#ffd387;font-size:clamp(16px,4.2vw,25px)}
+.mu-stats{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:7px 4px;
+ background:#19172f;border-radius:9px;font-size:clamp(10px,2.4vw,14px);text-align:center;
+}
+.mu-stats > div{display:flex;justify-content:center;align-items:baseline;gap:2px 6px;flex-wrap:wrap;padding-inline:1px;font-variant-numeric:tabular-nums}
+.mu-stats > div + div{border-inline-start:1px solid #a99bd538}
+.mu-stats strong{color:#a1f7df}
+.mu-cost{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 7px;font-size:clamp(10px,2.5vw,13px);color:#d9cfee}
+.mu-cost b{color:#ffda8a}
+.mu-details{color:#d9c9fb;font-size:clamp(11px,2.5vw,13px)}
+.mu-details summary{width:max-content;max-width:100%;padding:3px 0}
+.mu-details > div{background:#1b1830;border-radius:9px;padding:7px}
+#modal:has(.mu-upgrade) #choices{gap:7px;margin:0 0 3px;flex-wrap:nowrap}
+#modal:has(.mu-upgrade) #choices button{
+ min-height:40px;line-height:1.22;white-space:normal;padding:5px clamp(5px,1.75vw,12px);
+ font-size:clamp(11px,2.8vw,15px);border-radius:10px;
+}
+#modal:has(.mu-upgrade) #choices .alt{background:#554b76;color:#fff2d8;box-shadow:0 3px #221d3a}
+#modal:has(.mu-upgrade) #choices .primary{flex:1;box-shadow:0 3px #b8704e}
+#modal:has(.mu-upgrade) #choices .primary:disabled{opacity:.68;background:#d9bf98;box-shadow:0 3px #77616b}
+@media (max-height:520px) and (orientation:landscape){
+ body:has(#modal[open] .mu-upgrade){--mu-top:max(6px,env(safe-area-inset-top));--mu-card-max:min(53dvh,210px)}
+ body:has(#modal[open] .mu-upgrade) .island{width:min(calc(100% - 2 * var(--mu-side)), 165dvh);border-radius:12px}
+ body:has(#modal[open] .mu-upgrade) .hud{padding:3px 0 4px}
+ body:has(#modal[open] .mu-upgrade) .hud :is(.bank,.progress,#hearts){height:25px}
+ body:has(#modal[open] .mu-upgrade) .island .ribbon{display:none}
+ body:has(#modal[open] .mu-upgrade) #field{margin-top:2px}
+ body:has(#modal[open] .mu-upgrade) .actor{width:min(9%, calc((var(--mu-field-room) - 32px) / 3))}
+ #modal[open]:has(.mu-upgrade){width:min(100%, 165dvh);border-radius:12px}
+ #modal:has(.mu-upgrade) .inside{padding:6px 9px;gap:4px}
+ #modal:has(.mu-upgrade) #title{font-size:14px}
+ .mu-upgrade{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 8px;align-items:center}
+ .mu-form b{font-size:clamp(11px,2vw,15px)}
+ .mu-art{width:clamp(30px,11dvh,49px)}
+ .mu-stats{padding:4px 0;font-size:clamp(10px,2vw,12px)}
+ .mu-cost,.mu-details{font-size:11px}
+ .mu-details[open]{grid-column:1/-1}
+ #modal:has(.mu-upgrade) #choices button{min-height:33px;font-size:12px}
+}
+@media (max-height:550px) and (orientation:portrait){
+ #modal[open]:has(.mu-upgrade) .inside{padding-block:8px;gap:5px}
+ .mu-upgrade{gap:5px}
+}

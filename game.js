@@ -9,11 +9,13 @@ try{
 }catch{saved=false}
 const cleared=()=>{const next=records.indexOf(0);return next<0?levels.length:next};
 const unlocked=()=>Math.min(levels.length-1,cleared());
+const bossLane=()=>plan.find(a=>[3,6,7].includes(a[2]))?.[1]??-1;
 const currentStars=()=>records.reduce((a,b)=>a+b,0);
 function chapters(){
  const nav=$('chapters');
  nav.setAttribute('aria-label','戰役進度');
- nav.innerHTML='<button id="showAtlas" aria-haspopup="dialog"><b>✧　世界地圖</b><span>'+chapterName(Math.floor(level/6))+'</span><small>'+cleared()+' / '+levels.length+' 關　❯</small></button>';
+ nav.innerHTML='<button id="showAtlas" aria-haspopup="dialog"><b>✧　世界地圖</b><span>'+chapterName(Math.floor(level/6))+'</span><small>'+cleared()+' / '+levels.length+' 關　❯</small></button><button id="storyBook">▶ 故事簿</button>';
+ $('storyBook').onclick=()=>journalHome();
  $('showAtlas').onclick=()=>openAtlas();
  $('record').textContent='戰役星數 '+currentStars()+' / '+levels.length*3+'　·　'+(saved?'通關自動存檔':'僅本次有效');
 }
@@ -55,7 +57,12 @@ function guidance(){
  plots.forEach((p,i)=>p.classList.toggle('guide',phase==='prep'&&selected===0&&i%6===0&&missing.includes(rowOf(i))&&!plants[i]));
  $('quick').hidden=phase!=='prep'||!missing.length||missing.some(r=>plants[r*6])||money<35*missing.length;
  if(phase==='prep'){
-  if(!missing.length)return '點已種植物 ↑ 升級，查看時會暫停。';
+  if(!missing.length){
+   const fee=Math.min(...plants.filter(p=>p&&p.lv<3).map(upgradeCost));
+   if(level===0&&money<fee&&Number.isFinite(fee))return '先開戰，再存 '+(fee-money)+' 滴可升級。';
+   if(stage.ships)return '護船順序：'+stage.ships.map(r=>rows[r]).join(' → ')+' 排';
+   return '點已種植物 ↑ 升級，查看時會暫停。';
+  }
   if(money<35)return '還缺 '+missing.length+' 排，可移植或開戰再補。';
   if(selected!==0||missing.some(r=>plants[r*6]))return '還缺 '+missing.length+' 排，記得補射手。';
   return '點亮格種鈴蘭 · '+(3-missing.length)+'/3 排';
@@ -80,7 +87,7 @@ function choose(i){
  if(buttons[i].disabled)return;
  if(i===selected&&i>=3){selected=0;refresh();say('已取消，選回鈴蘭。');return}
  selected=i;refresh();tone(390+i*52);
- say(['鈴蘭從左往右射擊，種在左側最安全。','霜花會凍慢整條路上的殭屍。','把岩莓種在右側，替後方植物擋傷害。',[2,5].includes(level)?'清一排小怪，對首領扣 300。':'點有殭屍的那一排，召喚流星！','點植物回收。開戰前全額，開戰後退一半。'][i],4);
+ say(['鈴蘭從左往右射擊，種在左側最安全。','霜花會凍慢整條路上的殭屍。','把岩莓種在右側，替後方植物擋傷害。',bossLane()>=0?'清一排小怪，對首領扣 300。':'點有殭屍的那一排，召喚流星！','點植物回收。開戰前全額，開戰後退一半。'][i],4);
 }
 
 const sprites=new Map();
@@ -94,7 +101,7 @@ function eventFx(kind,p,value){
  if(kind==='refund')fx('pop',p.x,y,'+'+value);
  if(kind==='up'){fx('pop',p.x,y,'↑ Lv.'+p.lv);tone(980,.28)}
  if(kind==='lost'){fx('pop',p.x,y,'✧');tone(135,.21)}
- if(kind==='leak'){breach=p.king;fx('pop',8,y,p.king?'−2 ♥':'−1 ♥');tone(100,.4)}
+ if(kind==='leak'){if(stage.ships)updateDock(game.wave);breach=p.king;fx('pop',8,y,p.king?'−2 ♥':'−1 ♥');tone(100,.4)}
 }
 function render(force=false){
  const dirty=money!==game.money||stars!==game.stars||lives!==game.lives;
@@ -133,21 +140,9 @@ function render(force=false){
  }
  if(force||dirty)refresh();
 }
-function upgrade(i){
- const p=plants[i],fee=upgradeCost(p),lv=p.lv;
-
- const options=[['返回',null]];
- if(lv<3&&money>=fee)options.push(['升級 · '+fee+' 月露',()=>{game.act(5,i);render(true);say(cards[p.type][0]+' 已升至 Lv.'+p.lv+'，耐久回滿！')}]);
- dialog(forms[p.type][lv-1]+' · Lv.'+lv,
-  '<b>'+roles[p.type]+'</b>'+plantStats(p.type,lv===3?[3]:[lv,lv+1])+
-  '目前耐久 '+Math.ceil(p.hp)+' / '+p.max+(p.type===2?'':' · 再 '+(critEvery[p.type]-p.fired%critEvery[p.type])+' 發暴擊')+
-  (lv===3?'<br>已達最高等級':'<br>升級回滿耐久 · 本局有效<br>持有 '+money+' 月露'+(money<fee?'，還差 '+(fee-money):'')),p.type,options);
- $('stamp').replaceChildren();
-
-}
 function place(i){
  if(paused||phase==='over')return;
- if(plants[i]&&selected<3){upgrade(i);return}
+ if(plants[i]&&selected<3){showUpgrade(i);return}
  if(!game.act(selected,i)){
   say(selected===3?'本排沒有敵人，星落保留。':selected===4?'點要移植的植物。':money<cards[selected][2]?'月露不足，開戰後每 2.5 秒補 5 滴。':'敵人站在這裡，換一格吧。');return;
  }
@@ -160,8 +155,10 @@ function place(i){
 function reset(i=level){
  level=i;stage=levels[i];plan=stage.waves.flat();end=plan.at(-1)[0];
  wave=-1;wind=-1;speed=1;boss=null;warning=false;breach=false;
- document.body.dataset.level=i+1;scenery(i+1);
- buttons[3].querySelector('small').textContent=[2,5].includes(level)?'對王 −300':'清除一排';
+ document.body.dataset.level=i+1;
+ document.body.toggleAttribute('data-sea',!!stage.ships);
+ if(stage.ships)$('forest').innerHTML=seaSky(i+1);else scenery(i+1);
+ buttons[3].querySelector('small').textContent=bossLane()>=0?'對王 −300':'清除一排';
  $('speed').textContent='1×';$('lane').hidden=true;
  $('stage').textContent=String(i+1).padStart(2,'0')+' '+stage.name;
  $('brief').textContent=stage.brief;
@@ -169,14 +166,15 @@ function reset(i=level){
  ({plants,enemies,lives,stars,money}=game);
  selected=0;time=next=kills=0;phase='prep';paused=false;document.body.classList.remove('paused','playing');
  plots.forEach((p,j)=>{p.classList.remove('full');p.setAttribute('aria-label',plotLabel(j))});
- for(let r=0;r<3;r++){actor(5,4.5,r,0,'lamp');actor(stage.preview[r],93,r,0,'preview enemy'+([9,12].includes(stage.preview[r])?' boss':''))}
+ for(let r=0;r<3;r++){actor(5,4.5,r,0,'lamp');actor(stage.preview[r],93,r,0,'preview enemy'+([9,12,13].includes(stage.preview[r])?' boss':''))}
+ updateDock(0);
  $('wave').textContent='準備入夜';$('bar').style.width='0%';chapters();say(guidance());refresh();
 }
 $('quick').onclick=()=>{
  selected=0;
  for(let r=0;r<3;r++)if(!plants.some(p=>p&&p.r===r&&p.type<2))place(r*6);
  for(const i of stage.frostSlots??[[],[7],[7],[1,13]][level]??[1,7,13])if(!plants[i]&&money>=55)game.act(1,i);
- render(true);say('點植物升級 · 每株最高三級。');
+ render(true);say(guidance());
 };
 $('speed').onclick=()=>{speed=3-speed;$('speed').textContent=speed+'×';tone(480)};
 function start(confirmed=false){
@@ -201,7 +199,7 @@ function start(confirmed=false){
  for(const [i,b] of [...$('chapters').children].entries()){
   const group=stage.waves[i];
   b.disabled=true;
-  b.innerHTML=art(6+Math.max(...group.map(a=>a[2])))+'<span>第 '+(i+1)+' 波<small>'+group.length+' 隻'+(stage.wind?' · '+rows[stage.wind[i]]+'排風':'')+'</small></span>';
+  b.innerHTML=art(6+Math.max(...group.map(a=>a[2])))+'<span>第 '+(i+1)+' 波<small>'+group.length+' 隻'+(stage.ships?' · '+rows[stage.ships[i]]+'排船':stage.wind?' · '+rows[stage.wind[i]]+'排風':'')+'</small></span>';
  }
  last=performance.now();beginWave(0);tone(680,.4);refresh();
 }
@@ -210,16 +208,21 @@ function beginWave(n){
  wave=n;warning=false;wind=stage.wind?.[n]??-1;
  $('lane').hidden=wind<0;
  if(wind>=0)$('lane').style.top=wind*100/3+'%';
- say(stage.tips[n],5);
+ updateDock(n);say(stage.tips[n],5);
 }
 function forecast(){
  const upcoming=stage.waves[wave+1]?.[0][0];
  if(upcoming!==undefined&&time>=upcoming)beginWave(wave+1);
  const left=Math.ceil((stage.waves[wave+1]?.[0][0]??Infinity)-time);
- let info=wind>=0?'« '+rows[wind]+'排順風 +20%':[2,5].includes(level)?'末波：中排迎王':'擊退 '+kills+' / '+plan.length;
+ let info=wind>=0?'« '+rows[wind]+'排順風 +20%':bossLane()>=0?'末波：'+rows[bossLane()]+'排迎王':'擊退 '+kills+' / '+plan.length;
  if(left<=5){
   if(!warning){warning=true;tone(410,.25)}
-  info=left+' 秒後 · '+(wind>=0?'風轉'+rows[stage.wind[wave+1]]+'排':[2,5].includes(level)&&wave===1?'中排迎王，注意下排':'第 '+(wave+2)+' 波');
+  info=left+' 秒後 · '+(wind>=0?'風轉'+rows[stage.wind[wave+1]]+'排':bossLane()>=0&&wave===1?rows[bossLane()]+'排迎王':'第 '+(wave+2)+' 波');
+ }
+ if(stage.ships){
+  const boat=rows[stage.ships[wave]]+'排';
+  info=left<=5?left+' 秒後 · 船靠'+rows[stage.ships[wave+1]]+'排':
+   (game.lostShips&(1<<wave)?'信件落海':'守住'+boat+'燈船')+(wind>=0?' · '+rows[wind]+'排順風':'');
  }
  if(boss)info=boss.hp>0?boss.name+' ♥ '+Math.ceil(boss.hp)+' / '+boss.max:boss.name+(boss.hp<=0?'已倒下！':'已闖入！');
  if($('brief').textContent!==info)$('brief').textContent=info;
@@ -227,7 +230,7 @@ function forecast(){
 
 function step(){
  game.step();render();forecast();
- if(time>toastUntil)say(selected===3?'點一排施放星落':selected===4?'點植物回收一半月露':boss?.hp>0?'中排補岩莓，星落扣王 300！':'點植物 ↑ 升級　·　擊退 +8 月露',1);
+ if(time>toastUntil)say(selected===3?'點一排施放星落':selected===4?'點植物回收一半月露':boss?.hp>0?rows[boss.r]+'排補岩莓，星落扣王 300！':stage.ships?'護住'+rows[stage.ships[wave]]+'排燈船，通關收信。':'點植物 ↑ 升級　·　擊退 +8 月露',1);
  $('wave').textContent=next===plan.length?'最後 '+enemies.length+' 隻':'第 '+(wave+1)+' 波 / 3';
  $('bar').style.width=Math.min(100,Math.floor(time/end*100))+'%';
  if(game.over)finish(lives>0);
@@ -246,6 +249,7 @@ function finish(win,review=false){
  phase='over';refresh();tone(win?880:130,.6,'triangle',.13);
  const retry=()=>reset(level);
  if(win&&!review){
+  if(stage.ships)collectMail();
   records[level]=Math.max(records[level],lives);
   try{
    // A different tab may have earned more stars or already seen a later chapter.
@@ -256,19 +260,26 @@ function finish(win,review=false){
   }catch{saved=false}
   chapters();
  }
+ if(win&&!review){
+  recordNight();
+  const key=level===5?'crossing':level===11?'ending':null;
+  if(key&&!readLocal('seen-'+key)){
+   screenFilm(key,()=>finish(true,true));return;
+  }
+ }
  const total=currentStars();
  const ending=stage.ending??epilogues[level]??'又一盞守夜燈亮了。';
- const advice=breach?'首領突破了中排！下次用霜花拖慢牠，後方補三株鈴蘭。':level===1?'風道依序走中、上、下排，提前放霜花。':'每排補第二株鈴蘭，敵人聚集時用星落解圍。';
- const result=win?'<div class="rating">'+'★'.repeat(lives)+'☆'.repeat(3-lives)+'</div>'+ending:advice;
+ const advice=breach?'首領突破了'+rows[bossLane()]+'排！下次用霜花拖慢牠，後方補三株鈴蘭。':level===1?'風道依序走中、上、下排，提前放霜花。':'每排補第二株鈴蘭，敵人聚集時用星落解圍。';
+ const result=win?'<div class="rating">'+'★'.repeat(lives)+'☆'.repeat(3-lives)+'</div>'+ending+(stage.ships?'<br><button id="openLetters">✉ 本局護送 '+letterCount(7&~game.lostShips)+' / 3　拆信 ›</button>':''):advice;
  const stats='<br>擊退 '+kills+' / '+plan.length+'　·　剩餘 '+lives+' 顆心';
  const buttons=[['重試本關',retry]];
  if(win&&level+1<levels.length)buttons.push(['下一關 ▶',()=>reset(level+1)]);
- else buttons.push(['世界地圖',()=>{reset(level);openAtlas(win?level+1:level)}]);
+ else buttons.push(['世界地圖',()=>{reset(level);openAtlas(level)}]);
  if(win)buttons.unshift(['闖關總榜',()=>rank(true)]);
  dialog(win?((level+1)%6===0?'第 '+Math.ceil((level+1)/6)+' 章守住了！':stage.name+'守住了！'):'燈火熄滅了',result+stats+
  (win?'<div class="points">'+game.score.toLocaleString('en-US')+' 分</div><small>擊退 '+kills*100+' ＋ 速殺 '+game.swift+' ＋ 收尾 '+game.closing+'<br>用時 '+time.toFixed(2)+' 秒 · 戰役最佳 '+total+' / '+levels.length*3+' 星　·　'+(saved?'已儲存':'僅本次有效')+'</small><div id="sync" role="status"></div>':''),win?3:breach?9:6,buttons);
  if(win){
-  if(!review)recordNight();
+  if($('openLetters'))$('openLetters').onclick=()=>readLetters(level,()=>finish(true,true));
   showSummary();
  }
 }
@@ -291,7 +302,7 @@ cards.forEach(([name,role,cost],i)=>{
  b.onclick=()=>choose(i);buttons.push(b);$('deck').append(b);
 });
 
-$('help').onclick=()=>dialog('守夜指南','<p>每漏一隻扣一心，首領扣兩心。守完三波就能前往下一關。剩幾心就拿幾星。</p><p>點卡片再點空地。點場上植物會暫停，可花月露升到三級並回滿耐久。升級只在本局有效。</p><p>每 2.5 秒 +5 月露，擊退 +8。移植含升級費，開戰前全退、開戰後退一半。星落每關兩次，清一排小怪，對首領扣 300。</p><p>'+stage.brief+'</p>',stage.icon,[['知道了',null]]);
+$('help').onclick=()=>dialog('守夜指南','<p>每漏一隻扣一心，首領扣兩心。守完三波就能前往下一關。剩幾心就拿幾星。</p><p>點卡片再點空地。點場上植物會暫停，可花月露升到三級並回滿耐久。升級只在本局有效。</p><p>每 2.5 秒 +5 月露，擊退 +8。移植含升級費，開戰前全退、開戰後退一半。星落每關兩次，清一排小怪，對首領扣 300。</p><p>'+stage.brief+'</p>'+(stage.ships?'<p>每波護一艘船。敵人突破當下的燈船排，這波的信會落海。通關收信，重打可補，不影響解鎖。</p>':''),stage.icon,[['知道了',null]]);
 $('restart').onclick=()=>dialog('重新開始？','這一局的進度會重置。',4,[['取消',null],['重新開始',()=>reset(level)]]);
 $('start').onclick=()=>start();$('pause').onclick=pause;
 $('sound').onclick=()=>{

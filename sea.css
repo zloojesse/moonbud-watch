@@ -1,0 +1,89 @@
+/* Sea art only: retain field size, plot hitboxes, ship lanes and HUD layout. */
+body[data-sea] .island {
+ --sky-top:#172e4b;--sky-low:#506d8a;--horizon:#37627c;
+ --rim:#8bc8c2;--ground:#294b62;--ground-deep:#1c334f;
+ --tile-light:#3b7079;--tile-dark:#32616e;
+ --tile-inlay:#d9fff02f;--tile-mark:#c6f6ee77;
+ --sea-foam:#a6e2db;--sea-glint:#fff0b6;--sea-gleam:#a6e2db20;
+}
+body[data-sea][data-level="8"] .island {
+ --sky-top:#283e56;--sky-low:#8199ae;--horizon:#426478;
+ --rim:#9cb7c4;--ground:#334c64;--ground-deep:#23394e;
+ --tile-light:#4e687d;--tile-dark:#405b70;
+ --tile-inlay:#d6eefd36;--tile-mark:#d2f7ff88;
+ --sea-foam:#c5e4ec;--sea-glint:#e1f6ff;--sea-gleam:#c5e4ec24;
+}
+body[data-sea][data-level="9"] .island {
+ --sky-top:#272e4e;--sky-low:#777591;--horizon:#495377;
+ --rim:#9d98c3;--ground:#354264;--ground-deep:#222c4a;
+ --tile-light:#4a5d7e;--tile-dark:#414e71;
+ --tile-inlay:#e5c8ef30;--tile-mark:#e8d5ff85;
+ --sea-foam:#b5c6eb;--sea-glint:#f0d0a1;--sea-gleam:#b5c6eb20;
+}
+body[data-sea][data-level="10"] .island {
+ --sky-top:#172c4a;--sky-low:#5e8498;--horizon:#386775;
+ --rim:#91c4ab;--ground:#294e55;--ground-deep:#1c3846;
+ --tile-light:#376d6d;--tile-dark:#2f5d62;
+ --tile-inlay:#d1ffd42b;--tile-mark:#ddffd789;
+ --sea-foam:#b6ead2;--sea-glint:#faf5ad;--sea-gleam:#b6ead220;
+}
+body[data-sea][data-level="11"] .island {
+ --sky-top:#362c4b;--sky-low:#9d7287;--horizon:#6d526d;
+ --rim:#d6a186;--ground:#543e58;--ground-deep:#352c4a;
+ --tile-light:#785768;--tile-dark:#68495b;
+ --tile-inlay:#ffeab241;--tile-mark:#fff0c39e;
+ --sea-foam:#e2bfc4;--sea-glint:#ffdd9a;--sea-gleam:#e2bfc424;
+}
+body[data-sea][data-level="12"] .island {
+ --sky-top:#202c51;--sky-low:#666796;--horizon:#3b4f81;
+ --rim:#8ec1dc;--ground:#2c4265;--ground-deep:#1e2b55;
+ --tile-light:#435d8c;--tile-dark:#374d78;
+ --tile-inlay:#cae0ff35;--tile-mark:#e0edff95;
+ --sea-foam:#9bd8f6;--sea-glint:#e2ecff;--sea-gleam:#9bd8f621;
+}
+/* The SVG owns its moon; keep the existing responsive sky viewport. */
+body[data-sea] .island .moon {visibility:hidden}
+body[data-sea] .island .sky {background:none}
+body[data-sea] .island #field {
+ background:
+  repeating-radial-gradient(ellipse at 96% -24%,transparent 0 16px,var(--sea-gleam) 17px,transparent 19px 39px),
+  linear-gradient(var(--ground),var(--ground-deep));
+}
+body[data-sea] .island .plot:not(.guide)::before {
+ pointer-events:none;
+ background:
+  radial-gradient(ellipse 8px 2.5px at 17% 76%,transparent 40%,var(--sea-foam) 57%,transparent 79%),
+  radial-gradient(ellipse 4px 1.4px at 27% 81%,var(--sea-foam) 36%,transparent 83%),
+  radial-gradient(ellipse 3px 1.4px at 84% 19%,var(--sea-glint) 45%,transparent 77%);
+}
+body[data-sea][data-level="8"] .island .plot:not(.guide)::before {
+ background:
+  linear-gradient(130deg,transparent 45%,var(--sea-gleam) 46% 49%,transparent 50%) 12% 80%/22% 23% no-repeat,
+  radial-gradient(ellipse 8px 1px at 18% 81%,var(--sea-foam) 45%,transparent 90%);
+}
+body[data-sea][data-level="11"] .island .plot:not(.guide)::before {
+ background:
+  radial-gradient(ellipse 4px 2.5px at 16% 76%,var(--sea-glint) 25%,transparent 77%),
+  radial-gradient(ellipse 6px 1px at 23% 83%,var(--sea-foam) 35%,transparent 85%),
+  radial-gradient(ellipse 6px 1px at 82% 19%,var(--sea-glint) 33%,transparent 82%);
+}
+body[data-sea] .island .enemy.boss svg[data-sea-art="tide"] {
+ filter:drop-shadow(0 0 5px #74cde3ab);
+}
+body[data-sea] .island .enemy.boss.hit svg[data-sea-art="tide"] {
+ filter:brightness(1.85) drop-shadow(0 0 6px #c6fbff);
+}
+body[data-sea] .island .enemy.boss:has(svg[data-sea-art="tide"]) i b {
+ background:linear-gradient(90deg,#8298e2,#9ef2e6);
+}
+body[data-sea] .sea-shimmer {animation:moonbud-sea-shimmer 5.6s ease-in-out infinite alternate}
+body[data-sea] .sea-mist {animation:moonbud-sea-mist 13s ease-in-out infinite alternate}
+body[data-sea] .sea-beam {animation:moonbud-sea-beam 6.8s ease-in-out infinite alternate}
+body[data-sea] .sea-lamplight {animation:moonbud-sea-shimmer 2.6s ease-in-out infinite alternate}
+body[data-sea].paused :is(.sea-shimmer,.sea-mist,.sea-beam,.sea-lamplight) {animation-play-state:paused}
+@keyframes moonbud-sea-shimmer {from{opacity:.63}to{opacity:1}}
+@keyframes moonbud-sea-mist {from{transform:translateX(-8px)}to{transform:translateX(9px)}}
+@keyframes moonbud-sea-beam {from{opacity:.15}to{opacity:.34}}
+@media (prefers-reduced-motion:reduce) {
+ body[data-sea] :is(.sea-shimmer,.sea-mist,.sea-beam,.sea-lamplight) {animation:none}
+}

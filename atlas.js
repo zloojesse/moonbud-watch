@@ -31,10 +31,10 @@ function openAtlas(focus=level){
  const page=Math.floor(focus/6),base=page*6;
  const lastPage=Math.floor(levels.length/6);
  const pager='<div class="pager"><button id="prevPage" aria-label="上一章" '+(!page?'disabled':'')+'>‹</button><strong>第 '+(page+1)+' 章 · '+chapterName(page)+'</strong><button id="nextPage" aria-label="下一章" '+(page>=lastPage?'disabled':'')+'>›</button></div>';
- const chart='<div class="chart '+(base>=levels.length?'misty':'')+'">'+atlasLandscape(page)+atlasRoute(base)+'</div>';
+ const chart='<div class="chart '+(base>=levels.length?'misty':'')+'">'+(page===1?seaAtlas():atlasLandscape(page))+atlasRoute(base)+'</div>';
  dialog('世界地圖',pager+chart+'<div id="journal" aria-live="polite"></div>',5,[['返回',null],['出發',null]]);
  $('stamp').replaceChildren();
- $('prevPage').onclick=()=>openAtlas(Math.min(base-1,Math.max(0,unlocked())));
+ $('prevPage').onclick=()=>openAtlas(Math.max(base-6,Math.min(base-1,unlocked())));
  $('nextPage').onclick=()=>openAtlas(base+6);
  const map=document.querySelector('.chart');
  const go=$('choices').lastChild;
@@ -45,6 +45,11 @@ function openAtlas(focus=level){
   if(!s)copy=i===6?'潮水送來一隻紙船，船底寫著：「循著第七盞燈，來霧海找我。」':'遠方尚在霧中。新的航線會隨故事逐段開放。';
   else if(locked)copy='先守住第 '+i+' 關「'+levels[i-1].name+'」，這一站就會亮起。';
   $('journal').innerHTML='<b>第 '+(i+1)+' 關 · '+(s?s.name:'迷霧區')+'　'+(!s?'尚未開放':locked?'未解鎖':done?'★'.repeat(done)+'☆'.repeat(3-done):'可挑戰')+'</b><div>'+copy+'</div>';
+  if(s?.ships&&done){
+   const letter=document.createElement('button');letter.className='mapLetter';
+   letter.textContent='✉ '+letterCount(mailMask(i))+' / 3　讀信';
+   letter.onclick=()=>readLetters(i,()=>openAtlas(i));$('journal').append(letter);
+  }
   go.disabled=!s||locked;
   go.textContent=!s?'等待開放':locked?'尚未解鎖':i===level&&plants.some(Boolean)?'繼續布陣':done?'再次挑戰':'前往布陣';
   go.onclick=()=>{if(go.disabled)return;resume();if(i!==level)change(i)};
@@ -61,6 +66,11 @@ function openAtlas(focus=level){
   b.innerHTML='<span class="pin">'+(s?art(s.icon):'?')+'<i>'+(i+1)+'</i></span><span class="town">'+label+'</span>'+(done?'<span class="earned">'+'★'.repeat(done)+'☆'.repeat(3-done)+'</span>':'');
   b.onclick=()=>portal?openAtlas(i):inspect(i);
   map.append(b);
+  if(!portal&&s?.ships&&done){
+   const fleet=document.createElement('span');fleet.className='fleet';
+   fleet.style.left=((x>250?x-70:x+31)/360*100)+'%';fleet.style.top=y/430*100+'%';
+   fleet.innerHTML=boatArt().repeat(letterCount(mailMask(i)));map.append(fleet);
+  }
  });
  inspect(focus);
 }
