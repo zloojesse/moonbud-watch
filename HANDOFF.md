@@ -6,8 +6,8 @@
 
 | 狀態 | 範圍 |
 |---|---|
-| 已發布 | 6.3，[遊戲基準 b8bb89a](https://github.com/zloojesse/moonbud-watch/commit/b8bb89a9659852e5bf51516a6968d13a050db5ed)。兩章 12 關、36 波、最多 36 星、8 種敵人、3 種可升級植物、2 種工具、18 封信、3 段動畫共 9 鏡、5 首音樂。後續純文件提交不改遊戲版號。 |
-| 已完成的外觀修正 | 守夜少女五種姿勢共用新版臉。不是所有人都重畫了。守燈人仍用舊版，見第 6 節。 |
+| 前端版本 | 6.3.1（正式版本以 Pages 最新成功建置及站上資源比對為準），[前版基準 b8bb89a](https://github.com/zloojesse/moonbud-watch/commit/b8bb89a9659852e5bf51516a6968d13a050db5ed)。兩章 12 關、36 波、最多 36 星、8 種敵人、3 種可升級植物、2 種工具、18 封信、3 段動畫共 9 鏡、5 首音樂。後續純文件提交不改遊戲版號。 |
+| 已完成的外觀修正 | 守夜少女五種姿勢共用新版臉。6.3.1：守燈人三鏡重繪、桌面升級浮卡，見第 6 節。 |
 | 未開放 | 第三章為地圖迷霧；第 13 關不能玩、不能計分。沒有已核定的新劇情、關卡或交付期限。 |
 | 交接邊界 | 本文件供接手，不表示已把 repo、Cloudflare、網域或玩家資料移交。只讀盤點不需正式寫入權；沒有具體指派時不要自行開發候選項目。 |
 
@@ -47,7 +47,7 @@ node tests/audio.cjs http://127.0.0.1:43219/
 |---|---|
 | [backend/test.mjs](backend/test.mjs) | 匯入 chapter2-test.mjs，以記憶體 SQLite 重播 12 關、檢查越關、排序、重打、遷移與第 13 關拒絕；第二章含操作時間偏移和漏船。不是正式 D1 寫入測試。 |
 | [tests/cinema.cjs](tests/cinema.cjs) | 3 段各 73 個時間點、字幕、縮放、播放控制及單次回呼。初始靜音，再測切換；不會判斷五官是否好看。 |
-| [tests/phone.cjs](tests/phone.cjs) | 訪客觸控、step 快進、12 關全三心、18/18 信、故事重播、六關舊檔續第七關、四種視窗底卡。結尾找 `12 stages OK`，不把某次總分當固定斷言。傳正式網址才比對 JS/CSS 和讀榜。可設 `SHOTS` 指向已存在的 repo 外資料夾。 |
+| [tests/phone.cjs](tests/phone.cjs) | 訪客觸控、step 快進、12 關全三心、18/18 信、故事重播、六關舊檔續第七關、四種視窗升級介面（手機底卡、桌面浮卡且戰場位置尺寸不變）。結尾找 `12 stages OK`，不把某次總分當固定斷言。傳正式網址才比對 JS/CSS 和讀榜。可設 `SHOTS` 指向已存在的 repo 外資料夾。 |
 | [tests/audio.cjs](tests/audio.cjs) | 同源 HTTP(S)；Chrome 與 WebKit 各自輸出 passed。檢查五首 MP3、靜音記憶、觸控和接回配樂；不代表每種手機實機均已驗。 |
 
 交接當日重跑：本機後端、動畫、手機流程及正式站雙引擎音訊皆通過。**快進能通關不代表難度合理**：改平衡要再用 1× 手動觸控，特別看第 3、6、12 關與新章入口；記錄操作時間、剩餘愛心和卡住的原因。舊玩家曾反映第三關太難，不以高手極限操作作唯一解。
@@ -61,7 +61,7 @@ node tests/audio.cjs http://127.0.0.1:43219/
 | 想改什麼 | 從哪裡追 |
 |---|---|
 | 啟動、返回、結算 | [index.html](index.html) 用普通 script 依序載入，共用全域。先 levels → chapter2 → engine，其他 UI 在 game 前就緒。 [game.js](game.js) 最後 reset(unlocked())，再由 [library.js](library.js) 分流首次序幕、舊檔幕間、輸入暱稱或訪客。finish(win,review) 只在首次勝利寫入與排隊；過場回來用 review，不能重送。 |
-| 戰鬥、卡片、圖鑑 | [engine.js](engine.js) 的 cards、foes、Night.act/step/clear；game.js 負責輸入與畫面，upgrade.js/css 是底卡，library.js 是圖鑑。art.js、world.css、sea-art.js、sea.css、style.css 管戰場與角色表現。 |
+| 戰鬥、卡片、圖鑑 | [engine.js](engine.js) 的 cards、foes、Night.act/step/clear；game.js 負責輸入與畫面，upgrade.js/css 是升級卡，library.js 是圖鑑。art.js、world.css、sea-art.js、sea.css、style.css 管戰場與角色表現。 |
 | 地圖、過場、信件 | [atlas.js](atlas.js) 與 atlas-art.js 每頁六站加出口；[journey.js](journey.js) 管停船、收信、故事簿、過場完成標記。視覺和聲音詳見第 6 節。 |
 | 上榜與回放 | library.js 的 recordNight → sync → [backend/worker.mjs](backend/worker.mjs) 的 replay → D1。兩端共用戰鬥模擬，Worker 不依賴 DOM。 |
 
@@ -105,7 +105,7 @@ node tests/audio.cjs http://127.0.0.1:43219/
 
 ## 6. 美術與聲音怎麼接
 
-### 候選工作：守燈人重繪（尚未執行）
+### 守燈人重繪驗收（6.3.1）
 
 在 [film-cast.js](film-cast.js) 找 `head(q,pose)`：非守燈人走 `heroine`；守燈人走另一套臉並左右鏡像。參照女主的輪廓與眼睛局部座標，不要直接複製她的臉。保留兩人的服色、輪廓和各自辨識度。先改臉，避免順帶挪動身體或手心錨點。
 

@@ -68,11 +68,17 @@ await p.reload();await tap('[data-mf=skip]');
 assert.equal(await get('level'),6);assert.equal(await get('currentStars()'),17);
 for(const [width,height] of [[320,568],[844,390],[390,844],[1280,800]]){
  await p.setViewportSize({width,height});
- await p.reload();await tap('#quick');await tap('.plot:first-child');
+ await p.reload();await tap('#quick');
+ const field=p.locator('#field'),before=await field.boundingBox();
+ await tap('.plot:first-child');
  await p.waitForSelector('.mu-upgrade');
  assert(await get('paused'));
  const pos=await get('[$("field").getBoundingClientRect().bottom,modal.getBoundingClientRect().top,modal.scrollWidth,modal.clientWidth]');
- console.log('sheet',width,pos);assert(pos[0]<=pos[1]+2);assert(pos[2]<=pos[3]+1);
+ console.log('sheet',width,pos);if(width>=900){
+  assert.deepEqual(await field.boundingBox(),before);
+  assert((await p.locator('#modal').boundingBox()).x>=width/2);
+ }else assert(pos[0]<=pos[1]+2);
+ assert(pos[2]<=pos[3]+1);
  await p.keyboard.press('Escape');await p.waitForSelector('#modal',{state:'hidden'});
  await tap('#showAtlas');assert.equal(await get('document.querySelectorAll(".locked").length'),5);
  await tap('#choices .alt');
