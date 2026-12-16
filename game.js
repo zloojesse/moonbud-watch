@@ -38,6 +38,11 @@ function tone(hz,length=.1,kind='sine',gain=.05){
 }
 function fx(cls,x,y,txt=''){
  const el=document.createElement('div');el.className=cls;el.textContent=txt;
+ if(cls==='pop'||cls==='pop critical'){
+  const slot=cls+'-'+y;
+  actors.querySelector('[data-slot="'+slot+'"]')?.remove();
+  el.dataset.slot=slot;
+ }
  el.style.left=x+'%';el.style.top=y+'%';actors.append(el);
  el.onanimationend=()=>el.remove();
 }
@@ -88,7 +93,8 @@ function eventFx(kind,p,value){
  if(kind==='fire')tone(p.type?760:510,.07,'sine',.012);
  if(kind==='king')tone(98,.8,'triangle',.18);
  if(kind==='burst'){fx('burst',0,p.r*100/3);tone(196,.65,'triangle',.18)}
- if(kind==='kill'){fx('pop',p.x,y,'✦ +8');tone(730,.15)}
+ if(kind==='kill'){fx('pop',Math.min(90,p.x),y,'+'+p.points+' 分');tone(730,.15)}
+ if(kind==='crit')fx('pop critical',Math.min(91,p.x),y-10,'暴擊！');
  if(kind==='refund')fx('pop',p.x,y,'+'+value);
  if(kind==='up'){fx('pop',p.x,y,'↑ Lv.'+p.lv);tone(980,.28)}
  if(kind==='lost'){fx('pop',p.x,y,'✧');tone(135,.21)}
@@ -104,6 +110,7 @@ function render(force=false){
   if(!el){
    if(p.hit instanceof Set){
     el=document.createElement('div');el.className=p.type?'shot ice':'shot';
+    if(p.crit)el.classList.add('critical');
     el.style.top=(yAt(p.r)-1)+'%';el.style.zIndex=p.r*3+2;actors.append(el);
    }else if(p.k!=null)el=actor(p.k+6,p.x,p.r,p.hp,p.king?'enemy boss':'enemy').el;
    else el=actor(p.type,p.x,p.r,p.hp,'plant').el;
@@ -111,7 +118,12 @@ function render(force=false){
   }
   el.style.left=p.x+'%';
   if(p.max){
-   if(p.lv)el.dataset.lv=p.lv;
+   if(p.lv){
+    if(+el.dataset.lv!==p.lv){
+     el.dataset.lv=p.lv;
+     if(p.lv>1)el.firstChild.outerHTML=art(p.type,p.lv);
+    }
+   }
    else{el.classList.toggle('hit',p.hit>0);el.classList.toggle('slow',p.slow>0)}
    const meter=el.lastChild;meter.hidden=p.hp===p.max;
    meter.firstChild.style.width=Math.max(0,100*p.hp/p.max)+'%';
@@ -127,10 +139,15 @@ function render(force=false){
 }
 function upgrade(i){
  const p=plants[i],fee=upgradeCost(p),lv=p.lv;
- const stat=l=>p.type===2?'耐久 '+health(2,l):'每擊 '+damage(p.type,l)+' · 耐久 '+health(p.type,l);
+
  const options=[['返回',null]];
  if(lv<3&&money>=fee)options.push(['升級 · '+fee+' 月露',()=>{game.act(5,i);render(true);say(cards[p.type][0]+' 已升至 Lv.'+p.lv+'，耐久回滿！')}]);
- dialog(cards[p.type][0]+'　Lv.'+lv,stat(lv)+(lv===3?'<br>已達最高等級':'<br>升級後：'+stat(lv+1)+'<br>回滿耐久 · 本局有效<br>持有 '+money+' 月露'+(money<fee?'，還差 '+(fee-money):'')),p.type,options);
+ dialog(forms[p.type][lv-1]+' · Lv.'+lv,
+  '<b>'+roles[p.type]+'</b>'+plantStats(p.type,lv===3?[3]:[lv,lv+1])+
+  '目前耐久 '+Math.ceil(p.hp)+' / '+p.max+(p.type===2?'':' · 再 '+(critEvery[p.type]-p.fired%critEvery[p.type])+' 發暴擊')+
+  (lv===3?'<br>已達最高等級':'<br>升級回滿耐久 · 本局有效<br>持有 '+money+' 月露'+(money<fee?'，還差 '+(fee-money):'')),p.type,options);
+ $('stamp').replaceChildren();
+
 }
 function place(i){
  if(paused||phase==='over')return;
@@ -229,10 +246,10 @@ function dialog(title,copy,type,actions){
  modal.showModal();modal.scrollTop=0;
 }
 function resume(){modal.close();paused=false;document.body.classList.remove('paused');last=performance.now()}
-function finish(win){
+function finish(win,review=false){
  phase='over';refresh();tone(win?880:130,.6,'triangle',.13);
  const retry=()=>reset(level);
- if(win){
+ if(win&&!review){
   records[level]=Math.max(records[level],lives);
   try{localStorage.setItem(saveKey,JSON.stringify(records));saved=true}catch{saved=false}
   chapters();
@@ -245,9 +262,13 @@ function finish(win){
  const buttons=[['重試本關',retry]];
  if(win&&level<5)buttons.push(['下一關 ▶',()=>reset(level+1)]);
  else buttons.unshift(['回到選關',()=>reset(level)]);
- if(win)buttons.unshift(['登錄排行',()=>rank(level,true)]);
+ if(win)buttons.unshift(['闖關總榜',()=>rank(true)]);
  dialog(win?(level===5?'六關全破！':stage.name+'守住了！'):'燈火熄滅了',result+stats+
- (win?'<br>本局 '+game.score+' 分<br>戰役最佳 '+total+' / 18 星　·　'+(saved?'已儲存':'僅本次有效'):''),win?3:breach?9:6,buttons);
+ (win?'<div class="points">'+game.score.toLocaleString('en-US')+' 分</div><small>擊退 '+kills*100+' ＋ 速殺 '+game.swift+' ＋ 收尾 '+game.closing+'<br>用時 '+time.toFixed(2)+' 秒 · 戰役最佳 '+total+' / 18 星　·　'+(saved?'已儲存':'僅本次有效')+'</small><div id="sync" role="status"></div>':''),win?3:breach?9:6,buttons);
+ if(win){
+  if(!review)recordNight();
+  showSummary();
+ }
 }
 function pause(){
  if(phase!=='run'||paused)return;
@@ -274,7 +295,7 @@ $('start').onclick=()=>start();$('pause').onclick=pause;
 $('sound').onclick=()=>{
  try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();sound=!sound;$('sound').setAttribute('aria-pressed',sound);tone(630,.25)}catch{say('此瀏覽器無法播放音效。')}
 };
-modal.oncancel=e=>{e.preventDefault();if(phase!=='over')resume()};
+modal.oncancel=e=>{e.preventDefault();if(phase!=='over'&&!$('register'))resume()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 document.addEventListener('keydown',e=>{
  if(paused||e.repeat)return;

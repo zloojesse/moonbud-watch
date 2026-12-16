@@ -104,9 +104,75 @@ const moonbudExtraArt=(()=>{
   `<path d="M10 54Q40 69 90 38" fill="none" stroke="#efd7ff" stroke-width="1.5" opacity=".85"/>`;
  return [moth,crystalBeast,queen];
 })();
-function art(type){
+// Evolution silhouettes read first; large eyes and flat color accents survive board scale.
+const moonbudEvolutions=(()=>{
+ const face=(x,y,gap,blush)=>eyes(x,y,gap)+dot(x-8,y+7,3.5,blush)+dot(x+gap+8,y+7,3.5,blush);
+
+ // 雙鈴引路：彎枝上掛著小鈴，主花像一盞垂下的提燈。
+ const twinBell=
+  path('M51 86Q20 90 10 65Q36 62 50 77Q63 59 86 65Q81 87 51 86Z','#61ca8a')+
+  path('M49 81Q36 61 30 40Q24 19 35 12Q53 2 69 19L62 27Q50 14 41 23Q34 31 45 53L58 80Z','#78d79a')+
+  path('M32 28Q23 30 19 39L24 44Q28 36 35 35Z','#69c993')+
+  path('M17 38Q25 35 30 45L34 51L27 52L24 58L18 54L11 56L13 47Q13 42 17 38Z','#ffe093')+
+  path('M56 25Q67 19 76 27Q84 35 83 46L92 56L82 58L78 66L68 62L58 68L51 61L42 63L46 50Q45 33 56 25Z','#ffb756')+
+  path('M55 31Q69 22 77 35L79 47Q68 56 50 51Q47 40 55 31Z','#ffe99d',0)+
+  face(56,45,17,'#ffa877');
+
+ // 月冠鈴姬：王冠形三鐘與長葉披風，主鐘抬高、兩側下垂。
+ const moonBell=
+  path('M43 52Q28 55 22 71L7 79Q21 88 40 80L49 91L59 80Q80 89 93 79L79 70Q70 53 58 52Z','#36a782')+
+  path('M21 79Q37 62 47 61L48 83Q35 76 21 79ZM55 62Q67 64 80 79Q68 76 56 83Z','#94e4a4',0)+
+  path('M46 58Q19 46 11 37Q18 21 36 29L50 41L62 29Q80 21 89 37Q81 46 56 58Z','#66cc8d')+
+  path('M16 35Q28 31 32 43L36 55L28 53L22 60L16 54L8 55L11 43Q12 38 16 35Z','#ffc173')+
+  path('M68 43Q72 31 84 35Q88 38 89 43L92 55L84 54L78 60L72 53L64 55Z','#ffc173')+
+  path('M36 25Q30 19 28 11Q42 12 47 19L50 5L57 19Q65 10 74 11Q70 24 63 29Z','#91e6a3')+
+  path('M35 32Q37 20 50 20Q65 20 68 32Q71 39 71 50L79 61L66 62L60 69L50 63L40 69L34 62L21 61L29 50Q30 39 35 32Z','#ffb759')+
+  path('M39 31Q50 24 61 31Q66 39 66 51Q50 59 34 51Q34 39 39 31Z','#fff1a6',0)+
+  face(40,45,20,'#ffa275');
+
+ // 旋雪風車：三枚水滴晶翼向同方向旋轉，中間留一張大臉。
+ const blade=path('M48 46Q15 41 15 15L30 22L40 7Q62 10 66 27Q68 40 48 46Z','#777ded')+
+  path('M43 35Q32 33 24 22L32 27L42 13Q57 18 57 28Z','#c7f5ff',0);
+ const snowWheel=[0,120,240].map(a=>'<g transform="rotate('+a+' 50 48)">'+blade+'</g>').join('')+
+  path('M27 49Q28 32 50 31Q71 31 73 49Q75 69 51 73Q27 70 27 49Z','#9eeaff')+
+  path('M34 45Q36 37 49 36Q63 36 67 45Q57 42 50 44Q43 42 34 45Z','#edffff',0)+
+  face(41,51,18,'#809be3');
+
+ // 極光雪冠：六支分岔的大冰晶，包住圓潤雪精。
+ const arm=path('M45 34L44 23L34 17L36 9L43 13L50 4L57 13L64 9L66 17L56 23L55 34Z','#9499f2',2.5)+
+  path('M50 10L54 17L51 30L46 21Z','#e1ffff',0);
+ const auroraCrown=[0,60,120,180,240,300].map(a=>'<g transform="rotate('+a+' 50 48)">'+arm+'</g>').join('')+
+  path('M24 47Q24 29 40 27L50 18L60 27Q76 29 76 47Q77 65 65 72L50 80L35 72Q23 65 24 47Z','#69cbe9')+
+  path('M29 47Q29 36 43 32L50 25L57 32Q71 36 71 47L66 63L50 71L34 63Z','#b6f5ff',0)+
+  path('M44 35L50 28L56 35L50 42Z','#fcffff',0)+face(39,49,22,'#8fa5ee');
+
+ // 苔盾莓將：方肩、左右岩拳和小石靴，低重心像一面盾。
+ const mossGuard=
+  path('M24 72L13 78L15 89L35 91L43 80H57L65 91L85 89L87 78L76 72Z','#9a536d')+
+  path('M15 44L5 49L3 71L13 80L31 76H69L87 80L97 71L95 49L85 44Z','#c6797e')+
+  path('M24 33L35 24L64 23L78 34L85 60L76 78L50 86L24 78L15 60Z','#bd6e77')+
+  path('M21 58L30 39L71 39L79 58L71 73L50 80L29 73Z','#f09b88',0)+
+  path('M15 47L21 27L36 22L47 8L58 19L77 21L86 42L76 50L61 45L50 52L36 45L25 51Z','#b3d979')+
+  path('M47 26Q34 23 30 12Q43 10 49 20Q56 9 69 12Q66 23 55 27Z','#6bc891')+
+  face(38,62,24,'#ffc49a')+path('M33 54L42 57M58 57L67 54',none,2.4);
+
+ // 山莓岩龜：低伏的龜身托著山形背甲，山巔結出一顆大莓果。
+ const berryTortoise=
+  path('M9 67L3 60L7 53L24 62L65 67L78 62L91 65L96 74L91 83L78 84L74 91L60 91L56 84L35 84L30 91L16 90L16 82Z','#a85f70')+
+  path('M8 69L14 53L26 47L31 35L40 30L49 21L63 32L74 53L80 68L63 79L32 81L15 76Z','#8b5369')+
+  path('M14 63L24 53L40 55L51 45L70 51L77 65L63 74L33 76L18 72Z','#dd8681',0)+
+  path('M12 62L20 48L30 43L35 32L49 22L65 32L71 45L79 53L66 59L55 53L45 62L34 56L24 62Z','#a9d775')+
+  path('M38 26Q32 21 37 14Q44 7 50 13Q58 7 63 14Q68 22 59 28L49 32Z','#f47686')+
+  path('M48 17Q39 14 39 6Q48 6 51 12Q55 5 63 7Q62 14 54 17Z','#61c88f',2)+
+  dot(42,19,2.2,'#ffe6a5')+
+  path('M62 69Q64 56 77 56Q90 55 95 67L96 76Q92 85 78 84Q64 84 62 76Z','#f1a28a')+
+  eyes(74,70,13)+dot(67,76,3,'#ffc395');
+ return [[twinBell,moonBell],[snowWheel,auroraCrown],[mossGuard,berryTortoise]];
+})();
+function art(type,lv=1){
  const extra=moonbudExtraArt[type-10];
- const shape=extra??(type===9?eclipseKing:([flower,frost,block,star,spade,lamp][type]??undead(type-6)));
+ const evolution=(lv===2||lv===3)?moonbudEvolutions[type]?.[lv-2]:undefined;
+ const shape=evolution??extra??(type===9?eclipseKing:([flower,frost,block,star,spade,lamp][type]??undead(type-6)));
  const tag=extra?' data-moonbud-art="'+type+'"':'';
  const shadow=type===10?'<ellipse stroke="none" fill="#11152e38" cx="52" cy="89" rx="24" ry="5"/>':'<ellipse stroke="none" fill="#11152e55" cx="50" cy="87" rx="37" ry="8"/>';
  return '<svg aria-hidden="true" viewBox="0 0 100 100" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round"'+tag+'>'+shadow+shape+'</svg>';

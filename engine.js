@@ -1,7 +1,7 @@
 'use strict';
 // Shared fixed-timestep simulation. No DOM, timers or network in a replay.
 const cards=[
- ['鈴蘭','單體連射',35,90,17,1.12],
+ ['鈴蘭','單體連射',35,90,17,1.15],
  ['霜花','緩速穿透',55,85,10,1.65],
  ['岩莓','阻擋敵人',25,310],
  ['星落','清除一排',0],['移植','回收月露',0]
@@ -19,14 +19,21 @@ const xAt=i=>9+(i%6+.5)*77/6, rowOf=i=>Math.floor(i/6);
 const upgradeCost=p=>[25,40,20][p.type]+(p.lv-1)*15;
 const damage=(type,lv)=>[[17,31,48],[10,19,30]][type]?.[lv-1]??0;
 const health=(type,lv)=>type===2?[310,620,1050][lv-1]:cards[type][3]+40*(lv-1);
+// Shot count survives upgrades, but not removal. Same rules on server and client.
+const intervalTicks=type=>Math.round(cards[type][5]*20);
+const armor=(type,lv)=>[[0,5,10],[0,5,10],[20,30,40]][type][lv-1];
+const critEvery=[5,6,0],critMultiplier=[2,1.5,1];
 class Night {
  constructor(level,emit=()=>{}){
   this.stage=globalThis.moonLevels[level];this.plan=this.stage.waves.flat();
   Object.assign(this,{emit,plants:Array(18).fill(null),enemies:[],shots:[],money:this.stage.money,
-   lives:3,stars:2,kills:0,tick:0,next:0,wave:0,started:false,over:false,log:[]});
+   lives:3,stars:2,kills:0,swift:0,tick:0,next:0,wave:0,started:false,over:false,log:[]});
  }
  get wind(){return this.stage.wind?.[this.wave]??-1}
- get score(){return this.lives*1000+this.kills*50+this.stars*100+Math.max(0,2400-this.tick)}
+ get closing(){
+  return this.over&&this.lives?Math.max(0,600-(this.tick-Math.ceil(this.plan.at(-1)[0]*20))):0;
+ }
+ get score(){return this.kills*100+this.swift+this.closing}
  start(){this.started=true;this.log=[]}
  // Action 5 upgrades the existing plant. Preparation is encoded as final board.
  act(a,i){
@@ -49,7 +56,7 @@ class Night {
    const cost=cards[a][2];
    if(p||this.money<cost||this.enemies.some(e=>e.r===r&&Math.abs(e.x-x)<6))return false;
    this.money-=cost;
-   this.plants[i]={type:a,x,r,lv:1,paid:cost,hp:cards[a][3],max:cards[a][3],cd:0};
+   this.plants[i]={type:a,x,r,lv:1,paid:cost,hp:cards[a][3],max:cards[a][3],cd:0,fired:0};
   }
   if(this.started)this.log.push([this.tick,a,i]);
   return true;
@@ -57,7 +64,8 @@ class Night {
  clear(){
   this.enemies=this.enemies.filter(e=>{
    if(e.hp>0)return true;
-   this.kills++;this.money+=8;this.emit('kill',e);return false;
+   e.points=100+Math.max(0,400-(this.tick-e.born));
+   this.swift+=e.points-100;this.kills++;this.money+=8;this.emit('kill',e);return false;
   });
  }
  step(){
@@ -67,21 +75,23 @@ class Night {
   if(t>=this.stage.waves[this.wave+1]?.[0][0])this.wave++;
   while(this.next<this.plan.length&&t>=this.plan[this.next][0]){
    const [,r,k]=this.plan[this.next++], [name,hp,speed,bite]=foes[k];
-   const e={name,k,r,x:98,hp,max:hp,speed,bite,king:k===3||k===6,slow:0,hit:0};
+   const e={born:this.tick,name,k,r,x:98,hp,max:hp,speed,bite,king:k===3||k===6,slow:0,hit:0};
    this.enemies.push(e);if(e.king){this.boss=e;this.emit('king',e)}
   }
   for(const p of this.plants){
    if(!p||p.type===2)continue;
    if(--p.cd<=0&&this.enemies.some(e=>e.r===p.r&&e.x>p.x)){
-    this.shots.push({x:p.x+2,r:p.r,type:p.type,lv:p.lv,hit:new Set()});
-    p.cd=Math.ceil(cards[p.type][5]*20);this.emit('fire',p);
+    const crit=!this.legacy&&++p.fired%critEvery[p.type]===0;
+    this.shots.push({crit,x:p.x+2,r:p.r,type:p.type,lv:p.lv,hit:new Set()});
+    p.cd=intervalTicks(p.type);this.emit('fire',p);
    }
   }
   this.shots=this.shots.filter(s=>{
    s.x+=dt*57;
    for(const e of this.enemies){
     if(e.hp<=0||s.hit.has(e)||s.r!==e.r||Math.abs(e.x-s.x)>4)continue;
-    e.hp-=Math.round(damage(s.type,s.lv)*(e.k===5&&!s.type?.7:1));e.hit=3;s.hit.add(e);
+    e.hp-=Math.round(damage(s.type,s.lv)*(s.crit?critMultiplier[s.type]:1)*(e.k===5&&!s.type?.7:1));e.hit=3;s.hit.add(e);
+    if(s.crit&&s.hit.size===1)this.emit('crit',e);
     if(s.type===1)e.slow=46;else return false;
    }
    return s.x<=101;
@@ -92,7 +102,7 @@ class Night {
    const i=this.plants.findIndex(p=>p&&p.r===e.r&&!(e.k===4&&p.type===2)&&e.x>=p.x&&e.x-p.x<8.3);
    if(i<0)e.x-=dt*e.speed*(e.r===this.wind?1.2:1)*(e.slow>0?.55:1)*(e.k===6&&e.hp<=e.max/2?1.5:1);
    else{
-    const p=this.plants[i];p.hp-=e.bite*dt;
+    const p=this.plants[i];p.hp-=e.bite*dt*(this.legacy?1:1-armor(p.type,p.lv)/100);
     if(p.hp<=0){this.emit('lost',p);this.plants[i]=null}
    }
    if(e.x<6){

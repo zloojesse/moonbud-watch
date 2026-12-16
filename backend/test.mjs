@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {replay} from './worker.mjs';
+import worker,{replay} from './worker.mjs';
+const games=[];
 for(let level=0;level<6;level++){
  const n=new globalThis.MoonNight(level);
  for(const i of [0,6,12])assert(n.act(0,i));
@@ -18,6 +19,7 @@ for(let level=0;level<6;level++){
  assert(!replay(level,Array(18).fill(9),[]));
  assert(!replay(level,board,[[0,3,0]]));
  assert(!replay(level,board,[[999999,0,0]]));
+ games.push({board,log:n.log,score:n.score});
  console.log(n.stage.name,n.kills,n.score);
 }
 for(const type of [0,1,2]){
@@ -25,3 +27,42 @@ for(const type of [0,1,2]){
  assert(n.act(type,0));assert(n.act(5,0));assert(n.act(5,0));assert(!n.act(5,0));
  assert(n.act(4,0));assert.equal(n.money,n.stage.money);
 }
+
+// D1-compatible query tests on local SQLite (Node 22.13+).
+const {DatabaseSync}=await import('node:sqlite');
+const {readFileSync}=await import('node:fs');
+const db=new DatabaseSync(':memory:');
+db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+const env={SUBMIT:{limit:()=>({success:true})},DB:{
+ prepare(sql){
+  const stmt=db.prepare(sql);
+  return {all:()=>({results:stmt.all()}),bind:(...args)=>()=>sql.startsWith('SELECT')?
+   {results:stmt.all(...args)}:{meta:stmt.run(...args)}};
+ },
+ batch:q=>q.map(run=>run())
+}};
+const send=async(stage,id='a',name='晴')=>{
+ const body=JSON.stringify({...games[stage-1],id:id.repeat(32),name,score:999999});
+ return worker.fetch(new Request('https://example.org/campaign?stage='+stage,{method:'POST',body,
+  headers:{Origin:'https://zloojesse.github.io','Content-Type':'application/json','Content-Length':Buffer.byteLength(body)}}),env);
+};
+assert.equal((await send(2)).status,409);
+let sum=0;
+for(let s=1;s<=6;s++){
+ sum+=games[s-1].score;
+ const result=await (await send(s)).json();
+ assert.deepEqual(result.me,{stage:s,score:sum});
+}
+assert.equal((await (await send(1,'a','月')).json()).updated,false);
+await send(1,'b');
+const list=await (await worker.fetch(new Request('https://example.org/campaign'),env)).json();
+assert.equal(list.length,2);
+assert.equal(list[0].name,'月');
+assert.equal(list[0].score,sum);
+assert.equal(list[1].stage,1);
+for(const age of [0,20,400,500]){
+ const n=new globalThis.MoonNight(0);
+ n.enemies=[{hp:0,born:0}];n.tick=age;n.clear();
+ assert.equal(n.score,100+Math.max(0,400-age));
+}
+console.log('Campaign verification, ordering, rename, replay and speed tests passed.');
